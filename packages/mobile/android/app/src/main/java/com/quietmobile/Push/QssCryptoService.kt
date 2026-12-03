@@ -71,7 +71,7 @@ class QssCryptoService internal constructor(
         require(signature.size == 64) { "Invalid Ed25519 signature length: ${signature.size}" }
 
         return ProofPayload(
-            signature = CopperBase58.encode(signature),
+            signature = AuthBase64.encode(signature),
         )
     }
 

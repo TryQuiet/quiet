@@ -255,7 +255,7 @@ class NSECryptoService: DeviceCryptography {
         messageCreatedAt: Double,
         payloadValue: NSEJSONObject
     ) throws {
-        let signatureData = Base58.decode(signature.signature).map { Data($0) }
+        let signatureData = AuthBase64.decode(signature.signature)
         let publicKey = try NSEMessageAuthenticator.publicKeyAfterValidatingClaims(
             signature: signatureData,
             authorType: signature.author.type,
@@ -273,7 +273,7 @@ class NSECryptoService: DeviceCryptography {
             lookup: {
                 let keyName = self.makeUserSignatureKeyName(teamId: teamId, author: signature.author)
                 let publicKeyString = try self.lfaKeyString(keyName: keyName)
-                return Base58.decode(publicKeyString).map { Data($0) }
+                return AuthBase64.decode(publicKeyString)
             }
         )
         try NSEMessageAuthenticator.authenticate(

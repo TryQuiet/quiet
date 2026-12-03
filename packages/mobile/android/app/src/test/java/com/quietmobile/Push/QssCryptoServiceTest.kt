@@ -1,6 +1,5 @@
 package com.quietmobile.Push
 
-import com.apicatalog.base.Base58 as CopperBase58
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -13,7 +12,7 @@ class QssCryptoServiceTest {
     private val teamId = "team-id"
     private val plaintext = byteArrayOf(0x81.toByte(), 0xa2.toByte(), 0x69, 0x64, 0xa1.toByte(), 0x31)
 
-    private val keyLookup: (String) -> String? = { CopperBase58.encode(publicKey) }
+    private val keyLookup: (String) -> String? = { AuthBase64.encode(publicKey) }
     private val verifier: (ByteArray, ByteArray, ByteArray) -> Boolean = { signature, payload, rawPublicKey ->
         check(rawPublicKey.contentEquals(publicKey))
         Signature.getInstance("Ed25519").run {
@@ -35,7 +34,7 @@ class QssCryptoServiceTest {
                 sign()
             }
         return MessageSignature(
-            signature = CopperBase58.encode(signature),
+            signature = AuthBase64.encode(signature),
             author = SignatureAuthor(type = "USER", name = authorName, generation = 3),
         )
     }
@@ -75,7 +74,7 @@ class QssCryptoServiceTest {
             envelope() + ("channelId" to "dm_immutable-descriptor"),
             message() + ("channelId" to "dm_immutable-descriptor"),
             plaintext, signature(), teamId,
-            { keyLookups += 1; CopperBase58.encode(publicKey) }, verifier,
+            { keyLookups += 1; AuthBase64.encode(publicKey) }, verifier,
         )
         assertEquals(null, result)
         assertEquals(0, keyLookups)
@@ -93,7 +92,7 @@ class QssCryptoServiceTest {
 
     @Test
     fun rejectsInvalidSignatureAndContentChangedAfterSigning() {
-        val invalid = signature().copy(signature = CopperBase58.encode(ByteArray(64)))
+        val invalid = signature().copy(signature = AuthBase64.encode(ByteArray(64)))
         assertThrows(IllegalStateException::class.java) {
             authenticate(envelope(), message(), plaintext, invalid)
         }
@@ -128,7 +127,7 @@ class QssCryptoServiceTest {
     fun rejectsMalformedSignatureBeforeMissingKeyLookup() {
         var lookedUp = false
         val malformed = signature().copy(
-            signature = "not-base58!",
+            signature = "not-base64url!",
             author = SignatureAuthor(type = "USER", name = "alice-id", generation = 999),
         )
 
@@ -178,7 +177,7 @@ class QssCryptoServiceTest {
                     plaintext,
                     parsed,
                     teamId,
-                    { keyName -> lookups += keyName; CopperBase58.encode(publicKey) },
+                    { keyName -> lookups += keyName; AuthBase64.encode(publicKey) },
                     verifier,
                 )
             },

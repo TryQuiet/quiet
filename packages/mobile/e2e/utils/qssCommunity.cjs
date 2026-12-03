@@ -31,7 +31,8 @@ function parseQssInvitation(invitation, communityName, expectedEndpoint = ENDPOI
     const auth = new URLSearchParams(Buffer.from(params.get('a'), 'base64url').toString('utf8'))
     for (const key of ['c', 't', 's', 'l']) requireCondition(auth.getAll(key).length === 1, 'Invalid invite')
     requireCondition(auth.get('c') === communityName, 'Invalid invite')
-    requireCondition(/^[1-9A-HJ-NP-Za-km-z]{20,}$/.test(auth.get('t')), 'Invalid invite')
+    // auth writes team ids in base64url
+    requireCondition(/^[A-Za-z0-9_-]{20,}$/.test(auth.get('t')), 'Invalid invite')
     requireCondition(
       /^[A-Za-z0-9]{16}$/.test(auth.get('s')) && /^[A-Za-z0-9]{16}$/.test(auth.get('l')),
       'Invalid invite'

@@ -262,9 +262,10 @@ struct KeychainService {
     static func getDevicePrivateKey(deviceId: String) throws -> Data {
         let account = devicePrivateKeyPrefix + deviceId
         let rawData = try readData(account: account)
-        guard let base58String = String(data: rawData, encoding: .utf8),
-              let keyBytes = Base58.decode(base58String) else {
-            throw KeychainServiceError.unexpectedData("device private key is not valid Base58")
+        // auth writes the key in base64url.
+        guard let encoded = String(data: rawData, encoding: .utf8),
+              let keyBytes = AuthBase64.decode(encoded) else {
+            throw KeychainServiceError.unexpectedData("device private key is not valid base64url")
         }
         return keyBytes
     }

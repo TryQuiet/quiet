@@ -32,7 +32,8 @@ final class NSEAuthProtocolTests: XCTestCase {
             "3131313131cb4278bcfe56800000cb4278bcfe5dd30000")
         XCTAssertEqual(try NSEAuthProof.encode(value), expectedBytes)
 
-        let secretKey = try XCTUnwrap(Base58.decode("2ZC6948FLMTyZ9cAN2Db6u4E9FN72vEwXa1s193vMozZUYnBzVU7952gS6zY7T2VZJVBuJKSsdo7gDDkox3tZx4u"))
+        // Fixture keys and signatures as auth writes them: base64url without padding.
+        let secretKey = try XCTUnwrap(AuthBase64.decode("TccHH_zn3OkfJFASgbG0yV9zGG0KGOUkGwUMC3TJaE0iGhNgnyuRml3jUjzkDf5ixGCzIFVXDUTMLPWMgsmDzg"))
         XCTAssertEqual(secretKey.count, 64)
         let publicKey = try Curve25519.Signing.PublicKey(rawRepresentation: secretKey.suffix(32))
 
@@ -40,14 +41,39 @@ final class NSEAuthProtocolTests: XCTestCase {
         // platforms. CryptoKit randomizes Ed25519 signatures, so the bytes differ on every run
         // while still verifying under the same key. Check both directions of interop instead of
         // comparing signature bytes.
-        let fixtureSignature = try XCTUnwrap(Base58.decode(
-            "62XsfcCvq4SeRxmVK6LNyjuPpLyUSaCxPD315LRtfet9GnHQ6zu5sg8muz1eh4ZvvnZ6m3SH88KRztu4gm8W5YQk"
+        let fixtureSignature = try XCTUnwrap(AuthBase64.decode(
+            "-2gJROuUb8P57QLBhOCgMqZrXX9DJHssZo-BCjoGIJXmyEhsoTkSe8QWrIFaEFcdRyEbDten5vOUBV4qqMRjDQ"
         ))
         XCTAssertTrue(publicKey.isValidSignature(fixtureSignature, for: expectedBytes))
 
-        let iosSignature = try XCTUnwrap(Base58.decode(try NSEAuthProof.sign(value, privateKeyData: secretKey)))
+        let iosSignature = try XCTUnwrap(AuthBase64.decode(try NSEAuthProof.sign(value, privateKeyData: secretKey)))
         XCTAssertEqual(iosSignature.count, 64)
         XCTAssertTrue(publicKey.isValidSignature(iosSignature, for: expectedBytes))
+    }
+
+    func testAuthBase64IsAsStrictAsLibsodium() throws {
+        for length in 0..<70 {
+            let bytes = Data((0..<length).map { UInt8(truncatingIfNeeded: $0 * 37 + 11) })
+            let encoded = AuthBase64.encode(bytes)
+            XCTAssertFalse(encoded.contains("=") || encoded.contains("+") || encoded.contains("/"))
+            XCTAssertEqual(AuthBase64.decode(encoded), bytes)
+        }
+        XCTAssertEqual(AuthBase64.encode(Data([0xfb, 0xff, 0xbf])), "-_-_")
+        XCTAssertEqual(AuthBase64.decode("Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc")?.count, 32)
+        for malformed in [
+            "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc=", // padding
+            "+/+/", // standard alphabet
+            "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdd", // unused bits set
+            "AAAAA", // impossible length
+            "AA AA", // whitespace
+            "not-base64url!",
+        ] {
+            XCTAssertNil(AuthBase64.decode(malformed), malformed)
+        }
+        // The old base58 fixture signature is not a 64-byte signature in base64url.
+        XCTAssertNotEqual(AuthBase64.decode(
+            "62XsfcCvq4SeRxmVK6LNyjuPpLyUSaCxPD315LRtfet9GnHQ6zu5sg8muz1eh4ZvvnZ6m3SH88KRztu4gm8W5YQk"
+        )?.count, 64)
     }
 
     func testValidationRejectsIdentityProtocolNonceAndTimestampAttacks() throws {
@@ -160,8 +186,8 @@ final class NSEAuthProtocolTests: XCTestCase {
     }
 
     func testBackgroundNotificationAuthFetchAndRenderUsesProductionProofAndPinnedIdentity() async throws {
-        let secretKey = try XCTUnwrap(Base58.decode(
-            "2ZC6948FLMTyZ9cAN2Db6u4E9FN72vEwXa1s193vMozZUYnBzVU7952gS6zY7T2VZJVBuJKSsdo7gDDkox3tZx4u"
+        let secretKey = try XCTUnwrap(AuthBase64.decode(
+            "TccHH_zn3OkfJFASgbG0yV9zGG0KGOUkGwUMC3TJaE0iGhNgnyuRml3jUjzkDf5ixGCzIFVXDUTMLPWMgsmDzg"
         ))
         let server = try FixedQSSHTTPServer(
             challenge: challenge(),
@@ -300,9 +326,9 @@ final class NSEAuthProtocolTests: XCTestCase {
     /// deterministic nonces. The channel plaintext is also signed under the
     /// `lf/auth/team-message` domain by FixedLFAKeyReader's USER key.
     private static let encryptedLogEntry = Data(hex:
-        "de0001a9656e63727970746564de0002a8636f6e74656e7473c502afde0004a56e6f6e6365c41818191a1b1c1d1e1f20" +
-        "2122232425262728292a2b2c2d2e2fa3746167c420cc9a8a8218fa61b8d67f13b2ae817ba1f4cdaedfb109d7d1849c5c" +
-        "5d5f6e7356a76d657373616765c5024587d24cba934925fea903d5f892ffa66d7e3e195a8085ca79f34f2a643c6707e5" +
+        "de0001a9656e63727970746564de0002a8636f6e74656e7473c502adde0004a56e6f6e6365c41818191a1b1c1d1e1f20" +
+        "2122232425262728292a2b2c2d2e2fa3746167c420fdd89910bfa073e24a41170b963dd0aebb8f3965f9a81b4e6e0a42" +
+        "bc51a5518ca76d657373616765c5024387d24cba934925fea903d5f892ffa66d7e3e195a8085ca79f34f2a643c6707e5" +
         "d944e954b6e282c87fe58ad4c7ff3085d4800d9df644197d1995cef4a97d47b814ec37d4236d46679dd8d0fdbee93511" +
         "e4bf1b9fe2b3d4929ed45eb918f769208dedb876acd4937898e1cf6c19d22cf72d0262f0be21438059e5ec345c11a3eb" +
         "5a7f9b000d0c15ccbd666d5566b91922fe90128d90c7275ed9e2822ec039be6c1d78d1e6290897acdc68457c1328a358" +
@@ -311,11 +337,11 @@ final class NSEAuthProtocolTests: XCTestCase {
         "2d6d7771741b172a30d3893d26f1c038a357223e0f0ff434c969c0085401bfbea320563d04c09b11186f79c935194318" +
         "fa7637e715b874235d5d0a057ba5abe88219ed15134d79891fb136a61710eb27f48f35e4df44581a9adb83a2f95e8b72" +
         "8ca909f8c1d1c3d15ee3e7454b8704beb8d4ef4018969729e38a0e7655426f1c9dc70d7f408c7feecb3976f0f5fb911c" +
-        "b33070a5d72a1deed763fbb86139eb02768a91d96ec38fac05e5cc47881b495d99a38abe04e8aa547b142af58516eb2e" +
-        "a6ec1711257eea9016f86e1c979561572383cbdd313c725400ee9146ab8f0256f586590da735d5a51ecf09e09181c870" +
-        "e0cc2eec6e20dc72f050572874ab69efbfaa92dd48a6ae3eaeca2f628ac70c7647e735c945bd2a2cadc53240768fd22d" +
-        "bf42f851ba1bb9eba3d04e67cb68ed992678b42694a36d6163c410ee678f528d2de9140cea3b6902410f0ba573636f70" +
-        "65de0003a474797065a45445414da46e616d65a45445414daa67656e65726174696f6e00"
+        "b33070a5d72a1deed763fbb86139eb02768a91d96ec38fac05e5cc478649016ea8a58ea4368ddb52470d4fddd81c903d" +
+        "80ca2713257482bf278a351fdaba585723a1cbd0315e41543c9c8a7f82d85e42d48d712d853fedcb60835bcbebc8e86e" +
+        "bd9c34935924db67ea7e54015fac67e1cb908a1f6a75bb23b5d09e1057637bab43fbe1f9b2ad2bcd91003144b19f0b3d" +
+        "be0aeb10b214b522a11f4767d76ceb913d7fdba36d6163c4101e36f2b425fa886d47abe2e313ce91aba573636f7065de" +
+        "0003a474797065a45445414da46e616d65a45445414daa67656e65726174696f6e00"
     )
 }
 
@@ -393,7 +419,7 @@ private struct FixedLFAKeyReader: NSELFAKeyReading {
         case "quiet_team-test-1_TEAM_TEAM_0_secret":
             return "0123456789abcdef0123456789abcdef"
         case "quiet_team-test-1_USER_user-alice_0_userSig":
-            return "3ogUn1GNXoASaRbxPNeVJnVv5rG4EPBtmQmX61jVorUe"
+            return "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc"
         default:
             throw FixedQSSError.unexpectedKey(keyName)
         }
@@ -489,9 +515,8 @@ private final class FixedQSSHTTPServer {
               body["challengeId"] as? String == challenge.challengeId,
               body["deviceId"] as? String == challenge.deviceId,
               let signatureString = body["signature"] as? String,
-              let signature = Base58.decode(signatureString),
+              let signature = AuthBase64.decode(signatureString),
               signature.count == 64,
-              Base58.encode(signature) == signatureString,
               self.signingPublicKey.isValidSignature(
                   signature,
                   for: try NSEAuthProof.encode(challenge)

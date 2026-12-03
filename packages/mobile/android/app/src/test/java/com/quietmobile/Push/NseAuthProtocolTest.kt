@@ -1,6 +1,5 @@
 package com.quietmobile.Push
 
-import com.apicatalog.base.Base58 as CopperBase58
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -37,9 +36,10 @@ class NseAuthProtocolTest {
 
     @Test
     fun `native signer matches the cross-platform fixed signature fixture`() {
-        val secretKey = CopperBase58.decode(
-            "2ZC6948FLMTyZ9cAN2Db6u4E9FN72vEwXa1s193vMozZUYnBzVU7952gS6zY7T2VZJVBuJKSsdo7gDDkox3tZx4u",
-        )
+        // The cross-platform fixture key, as auth writes it (base64url).
+        val secretKey = requireNotNull(AuthBase64.decode(
+            "TccHH_zn3OkfJFASgbG0yV9zGG0KGOUkGwUMC3TJaE0iGhNgnyuRml3jUjzkDf5ixGCzIFVXDUTMLPWMgsmDzg",
+        ))
         val productionSigner = QssCryptoService(NseDetachedSigner { seed, payload ->
             val pkcs8Prefix = hex("302e020100300506032b657004220420")
             val privateKey = KeyFactory.getInstance("Ed25519").generatePrivate(
@@ -53,7 +53,7 @@ class NseAuthProtocolTest {
         })
         val proof = productionSigner.signNseAuthProof(challenge, secretKey)
         assertEquals(
-            "62XsfcCvq4SeRxmVK6LNyjuPpLyUSaCxPD315LRtfet9GnHQ6zu5sg8muz1eh4ZvvnZ6m3SH88KRztu4gm8W5YQk",
+            "-2gJROuUb8P57QLBhOCgMqZrXX9DJHssZo-BCjoGIJXmyEhsoTkSe8QWrIFaEFcdRyEbDten5vOUBV4qqMRjDQ",
             proof.signature,
         )
     }

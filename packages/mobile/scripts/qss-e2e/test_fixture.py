@@ -188,7 +188,8 @@ class FixtureTests(unittest.TestCase):
     def test_storage_proof_binds_exact_team_and_run_for_both_runtimes(self):
         import native
         proof_path = self.root / "proof.json"
-        proof = {"teamId": "2" * 44, "runId": "one-player-run"}
+        # A 32-byte team id as auth writes it, in base64url with - and _
+        proof = {"teamId": "1G0rCq-Fm5a_IWeZ8oSXzVbT2nYc4hJk3dLxE7uPAfs", "runId": "one-player-run"}
         fixture.private_json(proof_path, proof)
         counts = {"communityExists": False, "logEntryCount": 0, "maxSyncSeq": 0}
         for runtime in ("docker", "native"):

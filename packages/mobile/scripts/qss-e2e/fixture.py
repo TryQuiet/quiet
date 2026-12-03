@@ -206,11 +206,12 @@ def storage_proof(manifest, proof_path):
     proof = json.loads(proof_path.read_text())
     team_id = proof.get("teamId", "")
     run_id = proof.get("runId", "")
-    if not isinstance(team_id, str) or not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{16,128}", team_id):
-        raise ValueError("UI proof must contain a base58 teamId")
+    # auth writes team ids in base64url.
+    if not isinstance(team_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", team_id):
+        raise ValueError("UI proof must contain a base64url teamId")
     if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", run_id):
         raise ValueError("UI proof must contain a simple runId")
-    # The strict base58 validation above excludes SQL syntax. Read only aggregate
+    # The strict base64url validation above excludes SQL syntax. Read only aggregate
     # metadata; never select the community sigchain or encrypted log payloads.
     query = (
         "BEGIN READ ONLY; SELECT json_build_object("

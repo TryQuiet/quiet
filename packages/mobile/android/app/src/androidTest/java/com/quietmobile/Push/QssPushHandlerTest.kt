@@ -13,7 +13,6 @@ import android.util.Base64
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.apicatalog.base.Base58 as CopperBase58
 import com.facebook.react.bridge.BridgeReactContext
 import com.google.firebase.messaging.RemoteMessage
 import com.goterl.lazysodium.LazySodiumAndroid
@@ -90,12 +89,12 @@ class QssPushHandlerTest {
         includeUserKey: Boolean = true,
     ) {
         if (includeCredentials) {
-            QuietStorage.saveDeviceCredentials(DEVICE_ID, TEAM_ID, DEVICE_SEED_BASE58, "self-id")
+            QuietStorage.saveDeviceCredentials(DEVICE_ID, TEAM_ID, DEVICE_SEED, "self-id")
         }
         QuietStorage.addLfaKey("quiet_${TEAM_ID}_TEAM_TEAM_0_secret", OUTER_TEAM_SECRET)
         QuietStorage.addLfaKey("quiet_${TEAM_ID}_ROLE_MEMBER_0_secret", INNER_ROLE_SECRET)
         if (includeUserKey) {
-            QuietStorage.addLfaKey("quiet_${TEAM_ID}_USER_user-1_0_userSig", USER_PUBLIC_KEY_BASE58)
+            QuietStorage.addLfaKey("quiet_${TEAM_ID}_USER_user-1_0_userSig", USER_PUBLIC_KEY)
         }
         QuietStorage.addChannelMetadata(TEAM_ID, "channel-1", "general")
         if (includeProfile) QuietStorage.saveUserMetadata("user-1", "Alice")
@@ -192,7 +191,7 @@ class QssPushHandlerTest {
         receivePush()
         assertNoFetchOrMessage()
 
-        QuietStorage.saveDeviceCredentials(DEVICE_ID, TEAM_ID, DEVICE_SEED_BASE58, "self-id")
+        QuietStorage.saveDeviceCredentials(DEVICE_ID, TEAM_ID, DEVICE_SEED, "self-id")
         QuietStorage.saveQssConfiguration(TEAM_ID, "", "")
         receivePush()
         assertNoFetchOrMessage()
@@ -205,7 +204,7 @@ class QssPushHandlerTest {
 
     @Test
     fun selfMessagesWithCachedNamesAreConsumedWithoutOsNotification() {
-        QuietStorage.saveDeviceCredentials(DEVICE_ID, TEAM_ID, DEVICE_SEED_BASE58, "user-1")
+        QuietStorage.saveDeviceCredentials(DEVICE_ID, TEAM_ID, DEVICE_SEED, "user-1")
 
         receivePush()
 
@@ -321,7 +320,7 @@ class QssPushHandlerTest {
         }
         assertEquals(MAX_MISSING_NOTIFICATION_KEY_FAILURES, requests.count { it == "logs:0" })
 
-        QuietStorage.addLfaKey("quiet_${TEAM_ID}_USER_user-1_0_userSig", USER_PUBLIC_KEY_BASE58)
+        QuietStorage.addLfaKey("quiet_${TEAM_ID}_USER_user-1_0_userSig", USER_PUBLIC_KEY)
         receivePush()
         awaitMessageNotification()
         assertEquals(1L, QuietStorage.getLastSyncSeq(TEAM_ID))
@@ -473,7 +472,8 @@ class QssPushHandlerTest {
         assertEquals(setOf("challengeId", "deviceId", "signature"), body.keys().asSequence().toSet())
         assertEquals(CHALLENGE_ID, body.getString("challengeId"))
         assertEquals(DEVICE_ID, body.getString("deviceId"))
-        val signature = CopperBase58.decode(body.getString("signature"))
+        // auth's encoding: canonical base64url, as QSS decodes it
+        val signature = requireNotNull(AuthBase64.decode(body.getString("signature")))
         assertEquals(64, signature.size)
         assertTrue("native proof did not verify against the registered device key", verifyDeviceProof(signature))
         val tamperedProof = signature.copyOf()
@@ -528,7 +528,7 @@ class QssPushHandlerTest {
                 issuedAtMs = challengeTimeMs,
                 expiresAtMs = challengeTimeMs + 30_000,
             )
-        val publicKey = CopperBase58.decode(DEVICE_PUBLIC_KEY_BASE58)
+        val publicKey = requireNotNull(AuthBase64.decode(DEVICE_PUBLIC_KEY))
         val canonicalProof = MsgpackEncoder.encodeNseAuthProof(challenge)
         // Android's Ed25519 KeyFactory may select AndroidKeyStore, which cannot import this
         // fixture public key. Use the already-linked native verifier, never accept a dummy proof.
@@ -553,15 +553,16 @@ class QssPushHandlerTest {
         private const val CHALLENGE_ID = "00112233445566778899aabbccddeeff"
         private const val NONCE_BASE58 = "11111111111111111111111111111111"
         private const val TOKEN = "short-lived-fixed-token"
-        private const val DEVICE_SEED_BASE58 = "1thX6LZfHDZZKUs92febYZhYRcXddmzfzF2NvTkPNE"
-        private const val DEVICE_PUBLIC_KEY_BASE58 = "FAe4sisG95oZ42w7buUn5qEE4TAnfTTFPiguZUHmhiF"
-        private const val USER_PUBLIC_KEY_BASE58 = "3ogUn1GNXoASaRbxPNeVJnVv5rG4EPBtmQmX61jVorUe"
+        // Keys as auth writes them: base64url without padding.
+        private const val DEVICE_SEED = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+        private const val DEVICE_PUBLIC_KEY = "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+        private const val USER_PUBLIC_KEY = "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc"
         private const val OUTER_TEAM_SECRET = "outer-team-secret-material"
         private const val INNER_ROLE_SECRET = "inner-role-secret-material"
         // Reproduced by generateNotificationFixture.cjs with the pinned auth codecs. Contains a
         // TEAM-encrypted OrbitDB envelope and a ROLE-encrypted, TEAM_MESSAGE-signed channel message,
         // including the current inner/outer id, teamId and createdAt binding fields.
         private const val ENCRYPTED_LOG_ENTRY_BASE64 =
-            "3gABqWVuY3J5cHRlZN4AAqhjb250ZW50c8UChN4ABKVub25jZcQYGBkaGxwdHh8gISIjJCUmJygpKissLS4vo3RhZ8Qgz0oCDk5N3wmMhP+FkT1yy/+o/Tu2jrIcGan2JgjoIbinbWVzc2FnZcUCGkgbXC1Zye/gtNL02VNQtm45mPFdnmNI6sZ1b7p+pN6teAxvxM6TkzKyd1xAaEb30LGJ3FXUp/zP/INV7BX4Cr5E3GyOWmkTByEuJaqxfbuuJtHF/Oa1oVkfTGszHrvKoTV5YS3/xvQIbR/IPZyOVlP11zf/tEqQdVEW0zZQuWuZOoj5IUHGSZ1B4brr52lhzXB8oJszPW2lY283GnxBZqqZ1XYeldOTkm+gamWqwyb0FZykXWzto3UgZund+w15+pRygEVjnkoT5ClR0TlhorH5YIEAlqEcMTqMglJGBf5gexpj1dxl4UqWZ6iUnoSlzLkH9dJTRWjf/yz0wZLEunIYbwEZCQV1oG3VJu6eOh1ba6WDfrWPzfm1sH7CADnvXstVowBoayHuWuUOuzDJAcgda8R8SMsLogjSEygh8heS4NgGCBgnfa3uhWCDpQjALfduZRDQRShHHuUHkhfKQTEWxiZzV7mG9m8j9oScbZLPSQfbXSUGtGC4wr48oiy1xNOGfxydEkHBUqSCWkKlvArtcoRc3IdDJLJG2E0XiDS2dn8xm0JlbJcfD8fh6OXQpsNQIXlmZIcceYvlqnehhcAjyvGAdgpPAVq89bsV7g8YY7Tycq0mCIq9zGXC5OGKOJ0ayeOYQnSlr0XtStgb4vre4d9BMW76lKb750CjP+by7U4WLz7fBzJ7YnosaDJLMfJ013blA7fg0emjbWFjxBBb34mVyplXQlLhHNsK+XixpXNjb3Bl3gADpHR5cGWkVEVBTaRuYW1lpFRFQU2qZ2VuZXJhdGlvbgA="
+            "3gABqWVuY3J5cHRlZN4AAqhjb250ZW50c8UCgt4ABKVub25jZcQYGBkaGxwdHh8gISIjJCUmJygpKissLS4vo3RhZ8QgRRUnSwsPUcLR0LDZDSqh//JCExaaZkuUSB8cjmmVZcSnbWVzc2FnZcUCGEgbXC1Zye/gtNL02VNQtm45mPFdnmNI6sZ1b7p+pN6teAxvxM6TkzKyd1xAaEb30LGJ3FXUp/zP/INV7BX4Cr5E3GyOWmkTByEuJaqxfbuuJtHF/Oa1oVkfTGszHrvKoTV5YS3/xvQIbR/IPZyOVlP11zf/tEqQdVEW0zZQuWuZOoj5IUHGSZ1B4brr52lhzXB8oJszPW2lY283GnxBZqqZ1XYeldOTkm+gamWqwyb0FZykXWzto3UgZund+w15+pRygEVjnkoT5ClR0TlhorH5YIEAlqEcMTqMglJGBf5gexpj1dxl4UqWZ6iUnoSlzLkH9dJTRWjf/yz0wZLEunIYbwEZCQV1oG3VJu6eOh1ba6WDfrWPzfm1sH7CADnvXstVowBoayHuWuUOuzDJAcgda8R8SMsLogjSEygh8heS4NgGCBgnfa3uhWCDpQjALfduZRDQRShHHuUHkhfKQTEWxiZzV7mG9m8j9oScbZLPSQfbXSUGtGC4wr48oiy1xNOGfxydEkHBUqSCWkKlvArtcoRc3IkEdfV490QIhEH9EXMeijJQZ/smPf3fj9rzzbhcRGt2R5kOeamOz0u45tgAzOOpc3AbX3+7iZdvxDgTQZPxVZsbXv6gtBbfmvu9D70p5enKbWrSvETOTgwcMe/D+sXwQ7Ne43v/+5STyPbzDHLTLDoUF+drYzJv72SEOPJo03DtGLCPo21hY8QQrPZfdPE/+9WJVNg5QHyylaVzY29wZd4AA6R0eXBlpFRFQU2kbmFtZaRURUFNqmdlbmVyYXRpb24A"
     }
 }

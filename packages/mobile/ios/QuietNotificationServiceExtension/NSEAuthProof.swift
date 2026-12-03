@@ -14,7 +14,8 @@ enum NSEAuthProof {
             throw NSEAuthProofError.invalidKeyLength(privateKeyData.count)
         }
         let privateKey = try Curve25519.Signing.PrivateKey(rawRepresentation: privateKeyData.prefix(32))
-        return Base58.encode(try privateKey.signature(for: encode(challenge)))
+        // auth writes signatures in base64url, and QSS decodes the proof that way.
+        return AuthBase64.encode(try privateKey.signature(for: encode(challenge)))
     }
 
     static func encode(_ challenge: ChallengePayload) throws -> Data {

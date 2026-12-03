@@ -114,12 +114,16 @@ test('staging cannot silently become production, local onboarding, or another ru
 
 test('the real invitation parser binds the test community to staging without weakening local tests', () => {
   const community = 'ci-notif-0123456789'
-  const auth = new URLSearchParams({ c: community, t: '123456789ABCDEFGHJKLMNPQRSTUVWXYZ', s: '1234567890abcdef', l: 'fedcba0987654321' })
+  // A 32-byte team id as auth writes it: base64url, with - and _
+  const teamId = '1G0rCq-Fm5a_IWeZ8oSXzVbT2nYc4hJk3dLxE7uPAfs'
+  const auth = new URLSearchParams({ c: community, t: teamId, s: '1234567890abcdef', l: 'fedcba0987654321' })
   const invitation = endpoint => 'https://tryquiet.org/join#' + new URLSearchParams({
     v: 'v5', q: 'true', e: Buffer.from(endpoint).toString('base64url'),
     a: Buffer.from(auth.toString()).toString('base64url'), k: Buffer.alloc(32, 7).toString('base64'),
   })
-  assert.equal(parseQssInvitation(invitation(STAGING_ENDPOINT), community, STAGING_ENDPOINT).endpoint, STAGING_ENDPOINT)
+  assert.deepEqual(parseQssInvitation(invitation(STAGING_ENDPOINT), community, STAGING_ENDPOINT), {
+    version: 'v5', endpoint: STAGING_ENDPOINT, communityName: community, teamId,
+  })
   assert.throws(() => parseQssInvitation(invitation(STAGING_ENDPOINT), community))
   assert.throws(() => parseQssInvitation(invitation('wss://qss-prod.quiet-services.app'), community, STAGING_ENDPOINT))
 })
