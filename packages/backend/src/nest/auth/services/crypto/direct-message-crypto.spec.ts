@@ -232,7 +232,10 @@ describe('account-scoped direct message cryptography', () => {
       expect(Buffer.from(box, 'base64').length).toBeGreaterThan(1120)
       expect(box.length).toBeLessThan(8192)
       expect(() =>
-        kem.decryptBytes({ cipher: Buffer.from(box, 'base64'), recipientSecretKey: reader.user.keys.encryption.secretKey })
+        kem.decryptBytes({
+          cipher: Buffer.from(box, 'base64'),
+          recipientSecretKey: reader.user.keys.encryption.secretKey,
+        })
       ).not.toThrow()
     }
     // MAX_DM_PARTICIPANTS boxes, each as long as the longest here, still fit in 64 KiB.

@@ -28,9 +28,7 @@ describe('CryptoService: USER-scope encryption', () => {
     expect(opened).toEqual({ contents: message, isValid: true })
 
     for (const outsider of [admin, eve, bob]) {
-      expect(() =>
-        outsider.crypto.decryptAndVerify(structuredClone(sealed.encrypted), sealed.signature)
-      ).toThrow()
+      expect(() => outsider.crypto.decryptAndVerify(structuredClone(sealed.encrypted), sealed.signature)).toThrow()
     }
   })
 
