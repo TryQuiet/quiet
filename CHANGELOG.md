@@ -2,6 +2,11 @@
 
 ## [11.1.0]
 
+### Breaking
+
+* Use auth protocol 5: every user, device, role and server key set encrypts with X-Wing (ML-KEM-768 combined with X25519) instead of X25519 alone, so keys shared through the community graph and direct-message key boxes stay private even against a future quantum computer. Keys are named by key id, and keys, signatures and ids are written in base64url instead of base58, so team ids can contain `-` and `_`; invitation seeds stay base58. Desktop, mobile (including the Android and iOS notification code) and the storage service must all run this version, and communities made by earlier versions do not open [TryQuiet/auth#43](https://github.com/TryQuiet/auth/pull/43) [TryQuiet/quiet-storage-service#67](https://github.com/TryQuiet/quiet-storage-service/pull/67)
+* Update libsodium.js to 0.8.4 (libsodium 1.0.22) on desktop, in the backend, and in the iOS native libsodium build
+
 ### Chores
 
 * chore(security): update Tor to 0.4.9.14, built against OpenSSL 3.5.9, on desktop (Linux, macOS, Windows) and Android (arm64-v8a and x86_64), and the iOS `Tor.framework` pod to 409.14.1 (Tor 0.4.9.14, OpenSSL 3.6.5). See Tor's [0.4.9.13](https://forum.torproject.org/t/security-release-0-4-9-13/22178/1) and [0.4.9.14](https://forum.torproject.org/t/security-release-0-4-9-14/22241) security releases. Stop shipping the unused OpenSSL 1.1 libraries (and the AppImage `LD_PRELOAD` of one), and add `npm run check:tor-binaries`, which CI runs to fail the build on a stale Tor, an older OpenSSL, or a vendored OpenSSL 1.1 library
