@@ -1,5 +1,6 @@
 import { randomUUID, createHash } from 'crypto'
-import { asymmetric, symmetric } from '@localfirst/crypto'
+import { kem, symmetric } from '@localfirst/crypto'
+import { keyId } from '@localfirst/crdx'
 import { invitation, lockbox, createServer, redactServer, loadTeam } from '@localfirst/auth'
 import { MessageType, type ChannelMessage, type PublicChannel } from '@quiet/types'
 import { SigChain } from '../../sigchain'
@@ -34,17 +35,26 @@ describe('account-scoped direct message cryptography', () => {
     const encrypted = bob.directMessages.sealMessage(plaintext, channel.id)
     expect(carol.directMessages.openMessage(encrypted, channel.id)).toEqual({ ...plaintext, teamId: bob.team!.id })
     expect(channel.roleName).toBeUndefined()
+    // Each participant's own X-Wing key opens its box, so the refusals below are not vacuous.
+    const [, participantBoxes] = JSON.parse(Buffer.from(descriptor.encrypted.contents).toString())
+    for (const participant of [bob, carol]) {
+      const [, , box] = participantBoxes.find(([id]: [string]) => id === participant.user.userId)
+      const opened = kem.decryptBytes({
+        cipher: Buffer.from(box, 'base64'),
+        recipientSecretKey: participant.user.keys.encryption.secretKey,
+      })
+      expect(opened.slice(0, 2)).toEqual([DOMAIN, 'key-box'])
+    }
     for (const outsider of [admin, eve]) {
       expect(outsider.directMessages.validateDescriptor(descriptor, channel.id)).toBeDefined()
       expect(outsider.directMessages.openDescriptor(descriptor, channel.id)).toBeUndefined()
       expect(() => outsider.directMessages.openMessage(encrypted, channel.id)).toThrow()
       // Bypass all application checks: neither USER nor any community/ADMIN secret opens the boxes/message.
-      const [core, boxes] = JSON.parse(Buffer.from(descriptor.encrypted.contents).toString())
+      const [, boxes] = JSON.parse(Buffer.from(descriptor.encrypted.contents).toString())
       for (const [, , box] of boxes) {
         expect(() =>
-          asymmetric.decryptBytes({
+          kem.decryptBytes({
             cipher: Buffer.from(box, 'base64'),
-            senderPublicKey: outsider.team!.members(core[3] as string).keys.encryption,
             recipientSecretKey: outsider.user.keys.encryption.secretKey,
           })
         ).toThrow()
@@ -75,7 +85,7 @@ describe('account-scoped direct message cryptography', () => {
       channel.id
     )
     const fileBytes = await collect(attachment.encryptStream)
-    const [core, boxes] = JSON.parse(Buffer.from(descriptor.encrypted.contents).toString())
+    const [, boxes] = JSON.parse(Buffer.from(descriptor.encrypted.contents).toString())
     const keys = [server.keys, server.identityKeys]
     const keymap = relay.allKeys() as Record<string, Record<string, typeof keys>>
     for (const scopes of Object.values(keymap))
@@ -86,9 +96,8 @@ describe('account-scoped direct message cryptography', () => {
     for (const key of keys) {
       for (const [, , box] of boxes) {
         expect(() =>
-          asymmetric.decryptBytes({
+          kem.decryptBytes({
             cipher: Buffer.from(box, 'base64'),
-            senderPublicKey: relay.members(core[3]).keys.encryption,
             recipientSecretKey: key.encryption.secretKey,
           })
         ).toThrow()
@@ -198,6 +207,39 @@ describe('account-scoped direct message cryptography', () => {
     expect(carol.directMessages.has(id)).toBe(false)
   })
 
+  it('refuses a creator-signed descriptor in the version 1 (X25519 box) format', () => {
+    const { bob, carol, descriptor } = fixture
+    const forged = clone(descriptor)
+    const manifest = JSON.parse(Buffer.from(forged.encrypted.contents).toString())
+    expect(manifest[0][1]).toBe(2)
+    manifest[0][1] = 1
+    const id = 'dm_' + hash([DOMAIN, 'channel', manifest])
+    forged.encrypted.contents = Buffer.from(JSON.stringify(manifest))
+    forged.encrypted.scope.name = id
+    const signed = bob.crypto.sign([DOMAIN, 'descriptor', id, manifest])
+    forged.signature = { author: signed.author, signature: signed.signature }
+    expect(() => carol.directMessages.validateDescriptorShape(forged, id)).toThrow('Invalid direct message')
+    expect(() => carol.directMessages.openDescriptor(forged, id)).toThrow()
+    expect(carol.directMessages.has(id)).toBe(false)
+  })
+
+  it('boxes a DM key in X-Wing, at a size the descriptor limits allow for 16 participants', () => {
+    const { bob, carol, descriptor } = fixture
+    const [, boxes] = JSON.parse(Buffer.from(descriptor.encrypted.contents).toString())
+    for (const [id, , box] of boxes) {
+      const reader = [bob, carol].find(x => x.user.userId === id)!
+      // An X-Wing ciphertext is 1,120 bytes; an X25519 box would be about 200.
+      expect(Buffer.from(box, 'base64').length).toBeGreaterThan(1120)
+      expect(box.length).toBeLessThan(8192)
+      expect(() =>
+        kem.decryptBytes({ cipher: Buffer.from(box, 'base64'), recipientSecretKey: reader.user.keys.encryption.secretKey })
+      ).not.toThrow()
+    }
+    // MAX_DM_PARTICIPANTS boxes, each as long as the longest here, still fit in 64 KiB.
+    const longest = Math.max(...boxes.map(([, , box]: string[]) => box.length))
+    expect(descriptor.encrypted.contents.length + 14 * (longest + 64)).toBeLessThan(64 * 1024)
+  })
+
   it.each([
     [
       'id',
@@ -305,7 +347,7 @@ describe('account-scoped direct message cryptography', () => {
     const phone = DeviceService.generateDeviceForUser(carol.user.userId)
     carol.invites.admitDeviceFromInvite(InviteService.createDeviceAdmission({ seed, device: phone }))
     const starter = invitation.generateStarterKeys(seed)
-    const delivery = carol.team!.state.lockboxes.find(x => x.recipient.publicKey === starter.encryption.publicKey)!
+    const delivery = carol.team!.state.lockboxes.find(x => x.recipient.keyId === keyId(starter))!
     expect(delivery).toBeDefined()
     const recoveredKeys = (lockbox as { open: typeof import('@localfirst/auth/lockbox/open').open }).open(
       delivery,
