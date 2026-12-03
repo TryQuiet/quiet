@@ -48,7 +48,8 @@ const INVITATION_SEED_REGEX = /^[a-zA-Z0-9]{16}$/g
 const COMMUNITY_NAME_REGEX = /^[-a-zA-Z0-9 ]+$/g
 const AUTH_DATA_REGEX = /^[A-Za-z0-9_-]+$/g
 const SALT_REGEX = /^[a-zA-Z0-9]{16}$/g
-const BASE58_REGEX = /^([123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]+)$/
+// auth writes ids, such as team ids, in base64url
+const BASE64URL_REGEX = /^[A-Za-z0-9_-]+$/
 const MAX_USER_ID_LENGTH = 256
 const MAX_USER_NAME_LENGTH = 256
 
@@ -508,12 +509,12 @@ const validateCommunityName: InvitationLinkUrlNamedParamValidatorFun<InvitationA
  *
  * Example:
  *
- * 3jCPyeaWFmjcbFtv
+ * 1G0rCq-Fm5a_IWeZ8oSXzVbT2nYc4hJk3dLxE7uPAfs
  *
  * =>
  *
  * {
- *   "teamId": "3jCPyeaWFmjcbFtv"
+ *   "teamId": "1G0rCq-Fm5a_IWeZ8oSXzVbT2nYc4hJk3dLxE7uPAfs"
  * }
  *
  * @param value Nested team ID string pulled from the decoded auth data string
@@ -524,8 +525,8 @@ const validateCommunityName: InvitationLinkUrlNamedParamValidatorFun<InvitationA
 const validateTeamId: InvitationLinkUrlNamedParamValidatorFun<InvitationAuthData> = (
   value: string
 ): Partial<InvitationAuthData> => {
-  if (value.match(BASE58_REGEX) == null) {
-    logger.warn(`Team ID ${value} is not valid base58`)
+  if (value.match(BASE64URL_REGEX) == null) {
+    logger.warn(`Team ID ${value} is not valid base64url`)
     throw new UrlParamValidatorError(`${AUTH_DATA_KEY}.${TEAM_ID_KEY}`, value)
   }
   return {

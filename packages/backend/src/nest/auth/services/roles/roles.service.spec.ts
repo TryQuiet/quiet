@@ -1,7 +1,7 @@
 import { SigChain } from '../../sigchain'
 import { createLogger } from '../../../common/logger'
 import { RoleName } from './roles'
-import { base58 } from '@localfirst/crypto'
+import { base64 } from '@localfirst/crypto'
 import { InviteResult, MemberContext, Team } from '@localfirst/auth'
 import { InviteService } from '../invites/invite.service'
 import { RANDOM_TEAM_NAME_LENGTH } from '../../types'
@@ -20,9 +20,9 @@ describe('roles', () => {
     expect(adminSigChain).toBeDefined()
     expect(adminSigChain.context).toBeDefined()
     expect(adminSigChain.teamName).toBeDefined()
-    expect(base58.detect(adminSigChain.teamName!)).toBeTruthy()
+    expect(base64.detect(adminSigChain.teamName!)).toBeTruthy()
     expect(adminSigChain.teamName?.length).toBe(RANDOM_TEAM_NAME_LENGTH)
-    expect(base58.detect(adminSigChain.user.userName)).toBeTruthy()
+    expect(base64.detect(adminSigChain.user.userName)).toBeTruthy()
     expect(adminSigChain.user.userName.length).toBe(RANDOM_USERNAME_LENGTH)
     expect(adminSigChain.roles.amIAdmin()).toBe(true)
     expect(adminSigChain.roles.amIMemberOfRole(RoleName.MEMBER)).toBe(true)
@@ -39,7 +39,7 @@ describe('roles', () => {
     secondSigChain = SigChain.createFromInvite({ seed: invite.seed }, adminSigChain.team!.id)
     expect(secondSigChain).toBeDefined()
     expect(secondSigChain.context).toBeDefined()
-    expect(base58.detect(secondSigChain.user.userName)).toBeTruthy()
+    expect(base64.detect(secondSigChain.user.userName)).toBeTruthy()
     expect(secondSigChain.user.userName.length).toBe(RANDOM_USERNAME_LENGTH)
   })
   it('should add second user to team', () => {

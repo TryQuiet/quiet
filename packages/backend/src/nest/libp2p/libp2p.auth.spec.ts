@@ -16,7 +16,10 @@ import { Libp2pEvents } from './libp2p.types'
 import { AdmissionKind, AdmissionTransport } from '../admission/admission.types'
 import { createAdmissionAuthContext } from '../admission/admission-auth-context'
 import { AdmissionResourceScope } from '../admission/admission-resource-scope'
-import { AUTH_STREAM_TIMEOUT_MS } from './libp2p.const'
+import { AUTH_STREAM_TIMEOUT_MS, MAX_AUTH_MESSAGE_BYTES } from './libp2p.const'
+import { createTeam, deriveUserId, device as devices } from '@localfirst/auth'
+import { createUser } from '@localfirst/crdx'
+import { encode } from 'it-length-prefixed'
 
 describe('Libp2pAuth buffered connections', () => {
   const teamId = 'pending-device-team'
@@ -565,5 +568,51 @@ describe('Libp2pAuth buffered connections', () => {
       expect(auth['joinStatus']).toBe(JoinStatus.JOINED)
       expect(joined).toHaveBeenCalledTimes(1)
     })
+  })
+
+  it('delivers a whole 400-member team graph in one message, and refuses one over the limit', async () => {
+    // Admitting someone sends them the whole graph in one message. Build a real one: with X-Wing
+    // keys, 400 members with a device each come to more than it-length-prefixed's 4 MB default.
+    const person = (name: string) => {
+      const laptop = devices.createFirstUseDevice({ deviceName: 'laptop', seed: `${name}-laptop` })
+      const id = deriveUserId(laptop.deviceId)
+      return { user: createUser(name, id, name), device: { ...laptop, userId: id } }
+    }
+    const team = createTeam('large team', person('founder'), 'large team')
+    for (let i = 0; i < 400; i++) {
+      const { user, device } = person(`member-${i}`)
+      team.addForTesting(user, [], device)
+    }
+    const graph = team.save()
+    expect(graph.length).toBeGreaterThan(4 * 1024 * 1024)
+
+    const receive = async (message: Uint8Array) => {
+      const delivered: Uint8Array[] = []
+      const peerConnection = connection('admitting-peer')
+      auth['authConnections'].set(peerConnection.id, {
+        deliver: (bytes: Uint8Array) => delivered.push(bytes),
+      } as any)
+      // A transport hands the framed message over in chunks.
+      const framed = encode.single(message).subarray()
+      const chunks: Uint8Array[] = []
+      for (let at = 0; at < framed.length; at += 64 * 1024) chunks.push(framed.subarray(at, at + 64 * 1024))
+      const stream = {
+        source: (async function* () {
+          yield* chunks
+        })(),
+        sink: async () => {},
+      }
+      const handled = auth['handleIncomingMessages'](peerConnection, stream as any, new AbortController())
+      return { handled, delivered }
+    }
+
+    const accepted = await receive(graph)
+    await accepted.handled
+    expect(accepted.delivered).toHaveLength(1)
+    expect(Buffer.from(accepted.delivered[0]).equals(Buffer.from(graph))).toBe(true)
+
+    const refused = await receive(new Uint8Array(MAX_AUTH_MESSAGE_BYTES + 1))
+    await expect(refused.handled).rejects.toMatchObject({ name: 'InvalidDataLengthError' })
+    expect(refused.delivered).toHaveLength(0)
   })
 })

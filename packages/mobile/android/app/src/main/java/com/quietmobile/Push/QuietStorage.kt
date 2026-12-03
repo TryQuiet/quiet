@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.apicatalog.base.Base58 as CopperBase58
 import org.json.JSONObject
 
 internal data class MissingNotificationKeyRetryState(
@@ -80,7 +79,7 @@ object QuietStorage {
     @JvmStatic
     fun getDevicePrivateKey(deviceId: String): ByteArray? {
         val encoded = securePrefs().getString("$DEVICE_PRIVATE_KEY_PREFIX$deviceId", null) ?: return null
-        return runCatching { CopperBase58.decode(encoded) }.getOrNull()
+        return AuthBase64.decode(encoded)
     }
 
     @JvmStatic

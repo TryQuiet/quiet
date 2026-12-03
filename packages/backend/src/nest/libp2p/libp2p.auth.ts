@@ -32,7 +32,7 @@ import type { AdmissionAuthContext } from '../admission/admission-auth-context.t
 import { grantMissingMemberRoleFromConnectedPeer } from './memberRoleGrant'
 import { BoundedRetry } from '../common/boundedRetry'
 import { AdmissionError } from '../admission/admission.types'
-import { AUTH_STREAM_TIMEOUT_MS } from './libp2p.const'
+import { AUTH_STREAM_TIMEOUT_MS, MAX_AUTH_MESSAGE_BYTES } from './libp2p.const'
 
 export interface Libp2pAuthComponents {
   peerId: PeerId
@@ -322,7 +322,7 @@ export class Libp2pAuth {
     const peerId = connection.remotePeer
     await pipe(
       stream,
-      source => decode(source),
+      source => decode(source, { maxDataLength: MAX_AUTH_MESSAGE_BYTES }),
       async source => {
         try {
           for await (const data of abortableAsyncIterable(source, abortController.signal)) {

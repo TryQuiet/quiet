@@ -1,7 +1,5 @@
 package com.quietmobile.Push
 
-import com.apicatalog.base.Base58 as CopperBase58
-
 internal class MissingQssNotificationKeyException(keyName: String) :
     IllegalStateException("Missing LFA key for scope $keyName")
 
@@ -85,7 +83,7 @@ internal fun authenticateNotificationMessage(
         throw IllegalStateException("Inner message fields did not match its encrypted envelope")
     }
 
-    val signatureBytes = decodeBase58(signature.signature)
+    val signatureBytes = decodeAuthBase64(signature.signature)
     if (signatureBytes.size != 64) {
         throw IllegalStateException("Invalid message signature length: ${signatureBytes.size}")
     }
@@ -95,7 +93,7 @@ internal fun authenticateNotificationMessage(
     // unknown generation and pin the notification cursor forever.
     val keyName = "quiet_${teamId}_${signature.author.type}_${signature.author.name}_${signature.author.generation}_userSig"
     val publicKey = lfaKeyLookup(keyName) ?: throw MissingQssNotificationKeyException(keyName)
-    val publicKeyBytes = decodeBase58(publicKey)
+    val publicKeyBytes = decodeAuthBase64(publicKey)
     if (publicKeyBytes.size != 32) {
         throw IllegalStateException("Invalid user signature public key length: ${publicKeyBytes.size}")
     }
@@ -108,9 +106,8 @@ internal fun authenticateNotificationMessage(
     return DecryptedNotificationMessage(id, channelId, userId, body, type)
 }
 
-private fun decodeBase58(value: String): ByteArray =
-    runCatching { CopperBase58.decode(value) }
-        .getOrElse { throw IllegalStateException("Message signature material was not valid base58", it) }
+private fun decodeAuthBase64(value: String): ByteArray =
+    AuthBase64.decode(value) ?: throw IllegalStateException("Message signature material was not valid base64url")
 
 private fun numberValue(value: Any?): Double? =
     (value as? Number)?.toDouble()?.takeIf { it.isFinite() }

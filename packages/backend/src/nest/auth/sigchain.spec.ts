@@ -2,7 +2,7 @@ import { jest } from '@jest/globals'
 import { SigChain } from './sigchain'
 import { createLogger } from '../common/logger'
 import { LocalUserContext, Team, UserWithSecrets } from '3rd-party/auth/packages/auth/dist'
-import { base58 } from '@localfirst/crypto'
+import { base64 } from '@localfirst/crypto'
 import { RANDOM_TEAM_NAME_LENGTH } from './types'
 import { RANDOM_USERNAME_LENGTH } from './services/members/types'
 
@@ -18,9 +18,9 @@ describe('SigChain', () => {
     expect(sigChain.roles.amIAdmin()).toBe(true)
     expect(sigChain.roles.amIMember()).toBe(true)
     expect(sigChain.teamName).toBeDefined()
-    expect(base58.detect(sigChain.teamName!)).toBeTruthy()
+    expect(base64.detect(sigChain.teamName!)).toBeTruthy()
     expect(sigChain.teamName?.length).toBe(RANDOM_TEAM_NAME_LENGTH)
-    expect(base58.detect(sigChain.user.userName)).toBeTruthy()
+    expect(base64.detect(sigChain.user.userName)).toBeTruthy()
     expect(sigChain.user.userName.length).toBe(RANDOM_USERNAME_LENGTH)
   })
   it('admin should not have a role that does not exist', () => {
@@ -32,7 +32,7 @@ describe('SigChain', () => {
     const sigChain2 = SigChain.load(serializedChain, localUserContext, sigChain.team!.teamKeyring())
     expect(sigChain2).toBeDefined()
     expect(sigChain2.teamName).toBeDefined()
-    expect(base58.detect(sigChain2.teamName!)).toBeTruthy()
+    expect(base64.detect(sigChain2.teamName!)).toBeTruthy()
     expect(sigChain2.teamName?.length).toBe(RANDOM_TEAM_NAME_LENGTH)
     expect(sigChain2.teamName).toBe(sigChain.teamName)
     expect(sigChain2.roles.amIAdmin()).toBe(true)

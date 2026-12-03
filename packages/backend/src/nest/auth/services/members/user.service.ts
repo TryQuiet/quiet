@@ -103,9 +103,9 @@ class UserService extends ChainServiceBase {
   }
 
   /**
-   * Generate a random arbitrary base58 username to store on the chain
+   * Generate a random arbitrary username to store on the chain
    *
-   * @returns Random base58 string
+   * @returns Random base64url string
    */
   public static generateArbitraryUsername(): string {
     return randomKey(RANDOM_USERNAME_LENGTH)

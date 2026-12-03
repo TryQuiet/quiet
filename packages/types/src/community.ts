@@ -1,4 +1,4 @@
-import { Base58, InviteResult } from '3rd-party/auth/packages/auth/dist'
+import { Base64, InviteResult } from '3rd-party/auth/packages/auth/dist'
 import { type Identity } from './identity'
 import { DeviceInvitationData, InvitationData } from './network'
 import { User, UserProfile } from './user'
@@ -129,7 +129,7 @@ export interface ResponseLeaveCommunityPayload {
 
 // ----- Invites -----
 export interface RequestInvitePayload {
-  id: Base58 | undefined
+  id: Base64 | undefined
 }
 
 export interface InviteResultWithSalt extends InviteResult {

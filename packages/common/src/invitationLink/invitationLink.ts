@@ -48,7 +48,7 @@ interface ParseDeepUrlParams {
 const parseLinkV4 = (url: string): InvitationDataV4 | DeviceInvitationDataV4 => {
   /**
    * <peerid1>=<address1>&<peerid2>=<addresss2>...&k=<psk>&o=<ownerOrbitDbIdentity>&a=<base64url-encoded string>&v=v4
-   * (`a` decodes to `?c=<community name>&s=<base58 LFA invitation seed>&t=<base 58 LFA team ID>`)
+   * (`a` decodes to `?c=<community name>&s=<base58 LFA invitation seed>&t=<base64url LFA team ID>`)
    */
   return parseAndValidateUrlParams(url, PARAM_CONFIG_V4)
 }
@@ -63,7 +63,7 @@ const parseLinkV4 = (url: string): InvitationDataV4 | DeviceInvitationDataV4 => 
 const parseLinkV5 = (url: string): InvitationDataV5 | DeviceInvitationDataV5 => {
   /**
    * <peerid1>=<address1>&<peerid2>=<addresss2>...&k=<psk>&o=<ownerOrbitDbIdentity>&a=<base64url-encoded string>&q=<boolean, is QSS enabled>&v=v5
-   * (`a` decodes to `?c=<community name>&s=<base58 LFA invitation seed>&t=<base58 LFA team ID>`)
+   * (`a` decodes to `?c=<community name>&s=<base58 LFA invitation seed>&t=<base64url LFA team ID>`)
    */
   return parseAndValidateUrlParams(url, PARAM_CONFIG_V5)
 }

@@ -1,4 +1,4 @@
-import { Base58, Member, SignedEnvelope } from '@localfirst/auth'
+import { Base64, Member, SignedEnvelope } from '@localfirst/auth'
 import { Identity } from '@orbitdb/core'
 import { CompoundError } from '@quiet/types'
 import { SigChain } from '../../../../auth/sigchain'
@@ -26,7 +26,7 @@ export interface LFAIdentityMetadata {
   id: string
   deviceId: string
   teamId: string
-  publicKey: Base58
+  publicKey: Base64
 }
 
 export type SignedEnvelopeWithTeamId = {

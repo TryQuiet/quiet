@@ -12,7 +12,7 @@ import {
   type InvitationAuthDataV4,
 } from '@quiet/types'
 import { composeInvitationShareUrl, createLibp2pAddress, parseInvitationLink } from '@quiet/common'
-import { Base58 } from '3rd-party/auth/packages/crypto/dist'
+import { Base64 } from '3rd-party/auth/packages/crypto/dist'
 import { communitiesSelectors } from '../communities/communities.selectors'
 import { createLogger } from '../../utils/logger'
 import { networkSelectors } from '../network/network.selectors'
@@ -22,7 +22,7 @@ import { identityActions } from '../identity/identity.slice'
 import { identitySelectors } from '../identity/identity.selectors'
 
 const logger = createLogger('connection.selectors.test')
-const INVITE_TEAM_ID = '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base58
+const INVITE_TEAM_ID = '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base64
 
 describe('communitiesSelectors', () => {
   setupCrypto()
@@ -141,8 +141,8 @@ describe('communitiesSelectors', () => {
     })
     const deviceInvite = {
       seed: '5ah8uYodiwuwVybT',
-      id: '5ah8uYodiwuwVybT' as Base58,
-      teamId: '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base58,
+      id: '5ah8uYodiwuwVybT' as Base64,
+      teamId: '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base64,
       expiresAt: Date.now() + 1_800_000,
       userId: 'q5ck86uuhihx5w00zhknit60',
       userName: 'Alice device owner',
@@ -194,8 +194,8 @@ describe('communitiesSelectors', () => {
 
       const deviceInvite = {
         seed: '5ah8uYodiwuwVybT',
-        id: '5ah8uYodiwuwVybT' as Base58,
-        teamId: '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base58,
+        id: '5ah8uYodiwuwVybT' as Base64,
+        teamId: '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base64,
         expiresAt,
         userId: 'q5ck86uuhihx5w00zhknit60',
         userName: 'Alice device owner',
@@ -233,8 +233,8 @@ describe('communitiesSelectors', () => {
     store.dispatch(
       connectionActions.setDeviceLinkInvite({
         seed: '5ah8uYodiwuwVybT',
-        id: '5ah8uYodiwuwVybT' as Base58,
-        teamId: '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base58,
+        id: '5ah8uYodiwuwVybT' as Base64,
+        teamId: '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base64,
         expiresAt: Date.now() + 1_800_000,
         userId: 'q5ck86uuhihx5w00zhknit60',
         userName: 'Alice device owner',
@@ -275,7 +275,7 @@ describe('communitiesSelectors', () => {
       connectionActions.setLongLivedInvite({
         seed: '5ah8uYodiwuwVybT',
         salt: '5ah8uYodiwuwVybT',
-        id: '5ah8uYodiwuwVybT' as Base58,
+        id: '5ah8uYodiwuwVybT' as Base64,
         teamId: INVITE_TEAM_ID,
       })
     )
@@ -336,8 +336,8 @@ describe('communitiesSelectors', () => {
       connectionActions.setLongLivedInvite({
         seed: '5ah8uYodiwuwVybT',
         salt: '5ah8uYodiwuwVybT',
-        id: '5ah8uYodiwuwVybT' as Base58,
-        teamId: teamId as Base58,
+        id: '5ah8uYodiwuwVybT' as Base64,
+        teamId: teamId as Base64,
       })
     )
     const longLivedInvite = connectionSelectors.longLivedInvite(store.getState())
@@ -397,7 +397,7 @@ describe('communitiesSelectors', () => {
       connectionActions.setLongLivedInvite({
         seed: '5ah8uYodiwuwVybT',
         salt: '5ah8uYodiwuwVybT',
-        id: '5ah8uYodiwuwVybT' as Base58,
+        id: '5ah8uYodiwuwVybT' as Base64,
         teamId: INVITE_TEAM_ID,
       })
     )
@@ -444,8 +444,8 @@ describe('communitiesSelectors', () => {
       connectionActions.setLongLivedInvite({
         seed: '5ah8uYodiwuwVybT',
         salt: '5ah8uYodiwuwVybT',
-        id: '5ah8uYodiwuwVybT' as Base58,
-        teamId: teamId as Base58,
+        id: '5ah8uYodiwuwVybT' as Base64,
+        teamId: teamId as Base64,
       })
     )
     const longLivedInvite = connectionSelectors.longLivedInvite(store.getState())
@@ -487,7 +487,7 @@ describe('communitiesSelectors', () => {
       connectionActions.setLongLivedInvite({
         seed: '5ah8uYodiwuwVybT',
         salt: '5ah8uYodiwuwVybT',
-        id: '5ah8uYodiwuwVybT' as Base58,
+        id: '5ah8uYodiwuwVybT' as Base64,
         teamId: INVITE_TEAM_ID,
       })
     )
@@ -516,7 +516,7 @@ describe('communitiesSelectors', () => {
       connectionActions.setLongLivedInvite({
         seed: '5ah8uYodiwuwVybT',
         salt: '5ah8uYodiwuwVybT',
-        id: '5ah8uYodiwuwVybT' as Base58,
+        id: '5ah8uYodiwuwVybT' as Base64,
         teamId: INVITE_TEAM_ID,
       })
     )
@@ -544,7 +544,7 @@ describe('communitiesSelectors', () => {
     // store.dispatch(
     //   connectionActions.setLongLivedInvite({
     //     seed: '5ah8uYodiwuwVybT',
-    //     id: '5ah8uYodiwuwVybT' as Base58,
+    //     id: '5ah8uYodiwuwVybT' as Base64,
     //   })
     // )
     const selectorInvitationUrl = connectionSelectors.invitationUrl(store.getState())

@@ -247,11 +247,7 @@ jobs:
       - name: 'Test native notification authentication'
         run: |
           cd ./packages/mobile/android
-          ENVFILE=../.env.staging ./gradlew testStandardDebugUnitTest \
-            --tests com.quietmobile.Push.MsgpackEncoderTest \
-            --tests com.quietmobile.Push.QssCryptoServiceTest \
-            --tests com.quietmobile.Push.QssPushHandlerTest \
-            --tests com.quietmobile.Push.QssNotificationCursorTest
+          ENVFILE=../.env.staging ./gradlew testStandardDebugUnitTest --tests 'com.quietmobile.Push.*'
 
       - name: Get branch name
         id: branch

@@ -31,7 +31,7 @@ function supportedReceiver(sodium) {
 function install(sodium, binding) {
   if (installed.has(sodium)) return installed.get(sodium)
   if (!supportedReceiver(sodium)) throw new Error('unsupported sodium export object')
-  if (sodium.sodium_version_string() !== '1.0.19' || binding.version !== '1.0.19') throw new Error('unreviewed sodium version')
+  if (sodium.sodium_version_string() !== '1.0.22' || binding.version !== '1.0.22') throw new Error('unreviewed sodium version')
   const overrides = {}
   for (const [name, count] of [
     ['crypto_sign_seed_keypair', 1], ['crypto_scalarmult_base', 1],

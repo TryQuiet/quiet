@@ -43,7 +43,8 @@ async function main() {
     id: message.id, channelId: message.channelId, teamId: message.teamId, createdAt: message.createdAt,
     contents: encrypt(message, 'inner-role-secret-material', { type: 'ROLE', name: 'MEMBER', generation: 0 }, 0),
     encSignature: {
-      signature: bs58.encode(sodium.crypto_sign_detached(pack(['lf/auth/team-message', message]), user.privateKey)),
+      // auth writes signatures and keys in base64url
+      signature: Buffer.from(sodium.crypto_sign_detached(pack(['lf/auth/team-message', message]), user.privateKey)).toString('base64url'),
       author: { type: 'USER', name: message.userId, generation: 0 },
     },
   }
@@ -53,7 +54,7 @@ async function main() {
 
   const target = path.join(__dirname, 'QssPushHandlerTest.kt')
   const source = fs.readFileSync(target, 'utf8')
-  assert(source.includes(`USER_PUBLIC_KEY_BASE58 = "${bs58.encode(user.publicKey)}"`))
+  assert(source.includes(`USER_PUBLIC_KEY = "${Buffer.from(user.publicKey).toString('base64url')}"`))
   const pattern = /(ENCRYPTED_LOG_ENTRY_BASE64 =\s*")[^"]+("\n)/
   assert(pattern.test(source))
   if (process.argv[2] === '--write') {

@@ -1,6 +1,7 @@
 import EventEmitter from 'events'
 import { Entry, type LogEntry } from '@orbitdb/core'
 import { invitation, lockbox } from '@localfirst/auth'
+import { keyId } from '@localfirst/crdx'
 import { MessageType, type ChannelMessage, type PublicChannel } from '@quiet/types'
 import { dmMessage } from '../../../auth/services/crypto/direct-message-test-utils'
 import { SigChain } from '../../../auth/sigchain'
@@ -110,7 +111,7 @@ const admitDevice = (user: SigChain, deviceName: string) => {
   Object.assign(device, { deviceName })
   user.invites.admitDeviceFromInvite(InviteService.createDeviceAdmission({ seed, device }))
   const starter = invitation.generateStarterKeys(seed)
-  const delivery = user.team!.state.lockboxes.find(box => box.recipient.publicKey === starter.encryption.publicKey)
+  const delivery = user.team!.state.lockboxes.find(box => box.recipient.keyId === keyId(starter))
   expect(delivery).toBeDefined()
   const keys = (lockbox as { open: typeof import('@localfirst/auth/lockbox/open').open }).open(delivery!, starter)
   return {

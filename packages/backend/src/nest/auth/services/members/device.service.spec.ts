@@ -3,7 +3,7 @@ import { createLogger } from '../../../common/logger'
 import { DeviceWithSecrets } from '3rd-party/auth/packages/auth/dist'
 import { RoleName } from '..//roles/roles'
 import { DeviceService } from './device.service'
-import { base58 } from '@localfirst/crypto'
+import { base64 } from '@localfirst/crypto'
 import { RANDOM_TEAM_NAME_LENGTH } from '../../types'
 import { RANDOM_USERNAME_LENGTH } from './types'
 
@@ -18,9 +18,9 @@ describe('devices', () => {
     expect(adminSigChain).toBeDefined()
     expect(adminSigChain.context).toBeDefined()
     expect(adminSigChain.teamName).toBeDefined()
-    expect(base58.detect(adminSigChain.teamName!)).toBeTruthy()
+    expect(base64.detect(adminSigChain.teamName!)).toBeTruthy()
     expect(adminSigChain.teamName?.length).toBe(RANDOM_TEAM_NAME_LENGTH)
-    expect(base58.detect(adminSigChain.user.userName)).toBeTruthy()
+    expect(base64.detect(adminSigChain.user.userName)).toBeTruthy()
     expect(adminSigChain.user.userName.length).toBe(RANDOM_USERNAME_LENGTH)
     expect(adminSigChain.roles.amIAdmin()).toBe(true)
     expect(adminSigChain.roles.amIMemberOfRole(RoleName.MEMBER)).toBe(true)

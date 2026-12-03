@@ -35,7 +35,7 @@ const seedInvitation = async (store: any, factory: any, community: any) => {
   await factory.create('Identity', { communityId: community.id })
   store.dispatch(
     connection.actions.setLongLivedInvite({
-      // The id and team id are Base58-branded in the auth package, which desktop's tsconfig does
+      // The id and team id are Base64-branded in the auth package, which desktop's tsconfig does
       // not path-map; the values are the shape the selector reads.
       seed: '5ah8uYodiwuwVybT',
       salt: '5ah8uYodiwuwVybT',

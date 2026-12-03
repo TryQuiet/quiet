@@ -12,7 +12,7 @@ test('build cache detects a corrupted addon and stale binding provenance', async
   const directory = path.join(root, 'artifact')
   try {
     fs.cpSync(path.join(__dirname, 'native-libsodium/.build/host'), directory, {recursive: true})
-    assert.equal(verify(directory, 'host').libsodium, '1.0.19')
+    assert.equal(verify(directory, 'host').libsodium, '1.0.22')
     const manifest = path.join(directory, 'build-manifest.json')
     const valid = fs.readFileSync(manifest)
     const changed = JSON.parse(valid)

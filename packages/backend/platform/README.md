@@ -17,11 +17,19 @@ operations: Ed25519 seed keypair/sign/verify, X25519 public-key derivation, and
 There is no hand-written curve math, OpenSSL conversion, or separate signature
 acceptance policy. Other operations continue to use the existing wrapper.
 
-The current pin is libsodium **1.0.19**, matching the core in LFA's
-`libsodium-wrappers-sumo` **0.7.13**. Both versions are checked before activation.
+The current pin is libsodium **1.0.22**, matching the core in LFA's
+`libsodium-wrappers-sumo` **0.8.4**. Both versions are checked before activation.
 Keys, signatures, nonces and ciphertext remain compatible. This compatibility
 pin is an experimental baseline, not a decision to freeze production crypto
 upgrades indefinitely. A version update needs a fresh differential review.
+
+libsodium.js 0.8 needs two more webpack settings to start without WebAssembly,
+which iOS's jitless Node lacks. `webpack.config.js` aliases the wrapper to its
+CommonJS build, because its ES module build has no asm.js fallback. And
+`sodium-core-loader.cjs` sets emscripten's `instantiateWasm` hook when there is
+no WebAssembly, so libsodium goes straight to asm.js instead of leaving its
+failed WebAssembly attempt as an unhandled rejection, which shuts the backend
+down. `sodium-jitless.test.cjs` checks both under `node --jitless` in backend CI.
 
 A missing framework, unsupported version or failed startup check retains the
 original implementation and emits a warning. Export replacement is atomic.
@@ -32,7 +40,7 @@ from the app's existing Sodium pod. Node and Tor retain their own dependencies.
 
 ## Build and packaging
 
-`native-libsodium/build.cjs` downloads the official 1.0.19 source tarball and
+`native-libsodium/build.cjs` downloads the official 1.0.22 source tarball and
 verifies its pinned SHA-256 before extraction. The upstream libsodium source is
 unmodified. The script builds a static library, then links the small binding into
 a dynamic framework. Separate ARM64 device and simulator builds form an

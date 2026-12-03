@@ -5,7 +5,7 @@
 import { ChainServiceBase } from '../chainServiceBase'
 import { ValidationResult } from '@localfirst/crdx'
 import {
-  Base58,
+  Base64,
   DeviceInvitationClaim,
   InvitationState,
   InvitationClaim,
@@ -92,7 +92,7 @@ class InviteService extends ChainServiceBase {
     }
   }
 
-  public isValidLongLivedUserInvite(id: Base58): boolean {
+  public isValidLongLivedUserInvite(id: Base64): boolean {
     logger.info(`Validating LFA invite with ID ${id}`)
     const invites = this.getAllInvites()
     for (const invite of invites) {
@@ -117,7 +117,7 @@ class InviteService extends ChainServiceBase {
     this.sigChain.team!.revokeInvitation(id)
   }
 
-  public getById(id: Base58): InvitationState {
+  public getById(id: Base64): InvitationState {
     return this.sigChain.team!.getInvitation(id)
   }
 
@@ -136,8 +136,8 @@ class InviteService extends ChainServiceBase {
   public static createMemberAdmission({
     seed,
     context,
-    identityNonce = randomKey() as Base58,
-    inviteeNonce = randomKey() as Base58,
+    identityNonce = randomKey() as Base64,
+    inviteeNonce = randomKey() as Base64,
   }: CreateMemberAdmissionParameters): MemberAdmission {
     const claim: MemberInvitationClaim = {
       invitationKind: 'member',
@@ -161,8 +161,8 @@ class InviteService extends ChainServiceBase {
   public static createDeviceAdmission({
     seed,
     device,
-    identityNonce = randomKey() as Base58,
-    inviteeNonce = randomKey() as Base58,
+    identityNonce = randomKey() as Base64,
+    inviteeNonce = randomKey() as Base64,
   }: CreateDeviceAdmissionParameters): DeviceAdmission {
     const claim: DeviceInvitationClaim = {
       invitationKind: 'device',
@@ -173,7 +173,7 @@ class InviteService extends ChainServiceBase {
     return { proof, claim, possessionProof }
   }
 
-  public validateProof(proof: ProofOfInvitation, claim: InvitationClaim, possessionProof: Base58): boolean {
+  public validateProof(proof: ProofOfInvitation, claim: InvitationClaim, possessionProof: Base64): boolean {
     const validationResult = this.sigChain.team!.validateInvitation(proof, claim, possessionProof) as ValidationResult
     if (!validationResult.isValid) {
       logger.warn(`Proof was invalid or was on an invalid invitation`, validationResult.error)

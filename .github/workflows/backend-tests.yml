@@ -49,6 +49,11 @@ jobs:
         if: steps.filter.outputs.backend == 'true'
         run: lerna run test-ci --scope @quiet/backend --stream
 
+      - name: "Bundled libsodium without WebAssembly (iOS)"
+        if: steps.filter.outputs.backend == 'true'
+        working-directory: packages/backend
+        run: node --test platform/sodium-jitless.test.cjs
+
   long-running-tests:
     runs-on: ${{ matrix.os }}
 

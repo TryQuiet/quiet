@@ -1,8 +1,6 @@
 /**
  * Handles crypto-related chain operations
  */
-import * as bs58 from 'bs58'
-
 import {
   DecryptedPayload,
   EncryptedAndSignedPayload,
@@ -13,7 +11,7 @@ import {
 } from './types'
 import { ChainServiceBase } from '../chainServiceBase'
 import { SigChain } from '../../sigchain'
-import { asymmetric, Keyset, Member, SignedEnvelope, EncryptStreamTeamPayload } from '@localfirst/auth'
+import { kem, Keyset, Member, SignedEnvelope, EncryptStreamTeamPayload } from '@localfirst/auth'
 import { KeyMap } from '@localfirst/auth/team/selectors'
 import { DEFAULT_SEARCH_OPTIONS, MemberSearchOptions } from '../members/types'
 import { createLogger } from '../../../common/logger'
@@ -110,12 +108,11 @@ class CryptoService extends ChainServiceBase {
 
     const recipientKeys = this.getPublicKeysForMembersById([scope.name])
     const recipientKey = recipientKeys[0].encryption
-    const senderKey = this.sigChain.user.keys.encryption.secretKey
     const generation = recipientKeys[0].generation
 
-    const encryptedContents = asymmetric.encryptBytes({
+    // An X-Wing box doesn't say who made it: the signature from `encryptAndSign` does.
+    const encryptedContents = kem.encryptBytes({
       secret: message,
-      senderSecretKey: senderKey,
       recipientPublicKey: recipientKey,
     })
 
@@ -166,7 +163,7 @@ class CryptoService extends ChainServiceBase {
         break
       // Asymmetrical Encryption Types
       case EncryptionScopeType.USER:
-        contents = this.asymUserDecrypt<T>(encrypted, signature)
+        contents = this.asymUserDecrypt<T>(encrypted)
         break
       // Unknown Type
       default:
@@ -207,19 +204,14 @@ class CryptoService extends ChainServiceBase {
     }) as T
   }
 
-  private asymUserDecrypt<T>(encrypted: EncryptedPayload, signature: Signature | SignedEnvelope): T {
+  private asymUserDecrypt<T>(encrypted: EncryptedPayload): T {
     if (encrypted.scope.name == null) {
       throw new Error(`Must provide a user ID when encryption scope is set to ${encrypted.scope.type}`)
     }
 
-    const senderKeys = this.sigChain.crypto.getPublicKeysForMembersById([signature.author.name])
-    const recipientKey = this.sigChain.user.keys.encryption.secretKey
-    const senderKey = senderKeys[0].encryption
-
-    return asymmetric.decryptBytes({
+    return kem.decryptBytes({
       cipher: encrypted.contents,
-      senderPublicKey: senderKey,
-      recipientSecretKey: recipientKey,
+      recipientSecretKey: this.sigChain.user.keys.encryption.secretKey,
     }) as T
   }
 

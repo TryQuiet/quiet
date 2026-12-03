@@ -43,7 +43,8 @@ async function main() {
     id: message.id, channelId: message.channelId, teamId: message.teamId, createdAt: message.createdAt,
     contents: encrypt(message, '0123456789abcdef0123456789abcdef', { type: 'TEAM', name: 'TEAM', generation: 0 }, 0),
     encSignature: {
-      signature: bs58.encode(sodium.crypto_sign_detached(pack(['lf/auth/team-message', message]), user.privateKey)),
+      // auth writes signatures and keys in base64url
+      signature: Buffer.from(sodium.crypto_sign_detached(pack(['lf/auth/team-message', message]), user.privateKey)).toString('base64url'),
       author: { type: 'USER', name: message.userId, generation: 0 },
     },
   }
@@ -58,7 +59,7 @@ async function main() {
   const encoded = fixture.match(/.{1,96}/g).map(chunk => `        "${chunk}"`).join(' +\n')
   const keyPattern = /(case "quiet_team-test-1_USER_user-alice_0_userSig":\n            return ")[^"]+("\n)/
   assert(keyPattern.test(source))
-  const updated = source.replace(pattern, `$1${encoded}$2`).replace(keyPattern, `$1${bs58.encode(user.publicKey)}$2`)
+  const updated = source.replace(pattern, `$1${encoded}$2`).replace(keyPattern, `$1${Buffer.from(user.publicKey).toString('base64url')}$2`)
   if (process.argv[2] === '--write') {
     fs.writeFileSync(target, updated)
     process.stdout.write('Updated deterministic signed/encrypted NSE fixture.\n')

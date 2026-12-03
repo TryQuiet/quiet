@@ -31,7 +31,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
 import EventEmitter from 'events'
-import { Base58, LocalUserContext } from '@localfirst/auth'
+import { Base64, LocalUserContext } from '@localfirst/auth'
 import { Entry, type LogEntry } from '@orbitdb/core'
 import { base58btc } from 'multiformats/bases/base58'
 import * as uint8arrays from 'uint8arrays'
@@ -176,10 +176,10 @@ const restoreEnv = (key: string, value: string | undefined): void => {
 }
 
 /** Flip a byte of a real signature: same length, same encoding, valid for nobody. */
-const unverifiableBytes = (signature: Base58): Base58 => {
-  const bytes = uint8arrays.fromString(signature, 'base58btc')
+const unverifiableBytes = (signature: Base64): Base64 => {
+  const bytes = uint8arrays.fromString(signature, 'base64url')
   bytes[0] ^= 0xff
-  return uint8arrays.toString(bytes, 'base58btc') as Base58
+  return uint8arrays.toString(bytes, 'base64url') as Base64
 }
 
 /** How the attacker fills in the signature field once she has relabelled its author as Alice. */

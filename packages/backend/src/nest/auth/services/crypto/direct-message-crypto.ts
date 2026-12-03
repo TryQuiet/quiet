@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'crypto'
-import { asymmetric, symmetric } from '@localfirst/crypto'
+import { kem, symmetric } from '@localfirst/crypto'
 import { ChannelType, type ChannelMessage, type PublicChannel } from '@quiet/types'
-import type { Base58 } from '@localfirst/crypto'
+import type { Base64 } from '@localfirst/crypto'
 import { isConsumedChannelMessage } from '../../../validation/validators'
 import type { SigChain } from '../../sigchain'
 import { EncryptionScopeType, type EncryptedAndSignedPayload } from './types'
@@ -52,7 +52,7 @@ export class DirectMessageCrypto {
     const key = randomBytes(32).toString('base64url')
     const core: Core = [
       DOMAIN,
-      1,
+      2,
       this.chain.team!.id,
       this.chain.user.userId,
       randomBytes(32).toString('hex'),
@@ -64,11 +64,9 @@ export class DirectMessageCrypto {
     const boxes: RecipientBox[] = ids.map(id => {
       const keys = this.chain.team!.members(id).keys
       const secret = [DOMAIN, 'key-box', coreId, id, keys.generation, key, core[7]]
-      const cipher = asymmetric.encryptBytes({
-        secret,
-        recipientPublicKey: keys.encryption,
-        senderSecretKey: this.chain.user.keys.encryption.secretKey,
-      })
+      // An X-Wing box says nothing about its sender; the author's signature over the manifest,
+      // which includes every box, does.
+      const cipher = kem.encryptBytes({ secret, recipientPublicKey: keys.encryption })
       return [id, keys.generation, Buffer.from(cipher).toString('base64')]
     })
     const manifest: Manifest = [core, boxes]
@@ -119,7 +117,7 @@ export class DirectMessageCrypto {
     requireValid(Array.isArray(manifest) && manifest.length === 2)
     const [core, boxes] = manifest
     requireValid(Array.isArray(core) && core.length === 8)
-    requireValid(core[0] === DOMAIN && core[1] === 1 && core[2] === this.chain.team!.id)
+    requireValid(core[0] === DOMAIN && core[1] === 2 && core[2] === this.chain.team!.id)
     requireValid(text(core[3]) && text(core[4]) && /^[a-f0-9]{64}$/.test(core[4]))
     requireValid(Number.isSafeInteger(core[5]) && core[5] >= 0 && text(core[7]) && /^[a-f0-9]{64}$/.test(core[7]))
     this.memberIdList(core[6])
@@ -165,9 +163,8 @@ export class DirectMessageCrypto {
     const [core, boxes] = this.validateDescriptor(envelope, expectedId)
     const box = boxes.find(x => x[0] === this.chain.user.userId)
     if (!box) return undefined
-    const opened = asymmetric.decryptBytes({
+    const opened = kem.decryptBytes({
       cipher: Buffer.from(box[2], 'base64'),
-      senderPublicKey: this.chain.team!.members(core[3]).keys.encryption,
       recipientSecretKey: this.chain.user.keys.encryption.secretKey,
     })
     requireValid(Array.isArray(opened) && opened.length === 7)
@@ -242,7 +239,7 @@ export class DirectMessageCrypto {
       },
       encSignature: {
         author: { type: 'USER', name: message.userId, generation: this.chain.user.keys.generation },
-        signature: '' as Base58,
+        signature: '' as Base64,
       },
     }
     const signature = this.chain.crypto.sign(this.messageTranscript(encrypted))
