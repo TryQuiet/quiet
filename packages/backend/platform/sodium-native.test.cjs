@@ -31,7 +31,7 @@ test('native boundary rejects malformed, detached and shared memory without cras
 test('missing library and broken capability keep all original operations', async () => {
   await sodium.ready
   const {enable} = require('./sodium-native.cjs')
-  for (const load of [() => {throw new Error('dlopen failed')}, () => ({version: '1.0.19'}), () => ({version: 'future'})]) {
+  for (const load of [() => {throw new Error('dlopen failed')}, () => ({version: '1.0.22'}), () => ({version: 'future'})]) {
     const copy = {...sodium}, original = {...copy}, warnings = []
     enable(copy, {platform: 'ios', load, warn: message => warnings.push(message)})
     await copy.ready
