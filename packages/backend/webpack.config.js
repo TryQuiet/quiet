@@ -1,4 +1,5 @@
 import path from 'path'
+import { createRequire } from 'module'
 import { fileURLToPath } from 'url'
 import webpack from 'webpack'
 const __filename = fileURLToPath(import.meta.url)
@@ -8,6 +9,12 @@ function root(args) {
   args = Array.prototype.slice.call(arguments, 0)
   return path.join.apply(path, [__dirname].concat(args))
 }
+
+// libsodium.js 0.8's ES module build needs WebAssembly, which iOS's Node (jitless) lacks.
+// Its CommonJS build falls back to asm.js, so every import of the wrapper bundles that one.
+const sodiumCommonJs = createRequire(root('../../3rd-party/auth/packages/crypto/package.json')).resolve(
+  'libsodium-wrappers-sumo'
+)
 
 const webpackConfig = env => {
   const config = {
@@ -26,12 +33,19 @@ const webpackConfig = env => {
     },
     resolve: {
       extensions: ['.ts', '.js'],
+      alias: {
+        'libsodium-wrappers-sumo$': sodiumCommonJs,
+      },
     },
     module: {
       rules: [
         {
           test: /libsodium-wrappers-sumo[\\/]dist[\\/]modules-sumo[\\/]libsodium-wrappers\.js$/,
           loader: root('platform/sodium-loader.cjs'),
+        },
+        {
+          test: /libsodium-sumo[\\/]dist[\\/]modules-sumo[\\/]libsodium-sumo\.js$/,
+          loader: root('platform/sodium-core-loader.cjs'),
         },
         {
           test: /\.ts?$/,
