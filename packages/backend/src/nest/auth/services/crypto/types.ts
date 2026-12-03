@@ -1,5 +1,5 @@
 import { KeyMetadata } from '@localfirst/crdx/'
-import { Base58, KeysetWithSecrets } from '@localfirst/auth'
+import { Base64, KeysetWithSecrets } from '@localfirst/auth'
 
 export enum EncryptionScopeType {
   DM = 'DM',
@@ -38,7 +38,7 @@ export type DecryptedPayload<T> = {
 }
 
 export type Signature = {
-  signature: Base58
+  signature: Base64
   author: KeyMetadata
 }
 

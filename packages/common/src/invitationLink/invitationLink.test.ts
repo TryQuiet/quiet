@@ -466,6 +466,19 @@ describe(`Invitation link helper ${InvitationDataVersion.v5}`, () => {
     })
   })
 
+  it('round-trips a team ID as auth writes it: base64url, with - and _', () => {
+    // A 32-byte hash, like a real team id; base58 has neither '-' nor '_' (nor 0, O, I or l)
+    const teamId = '1G0rCq-Fm5a_IWeZ8oSXzVbT2nYc4hJk3dLxE7uPAfs'
+    const withTeamId: InvitationDataV5 = { ...data, authData: { ...data.authData, teamId } }
+    const url = new URL(DEEP_URL_SCHEME_WITH_SEPARATOR)
+    urlParams
+      .map(([key, value]) => (key === AUTH_DATA_KEY ? [key, encodeAuthData(withTeamId.authData)] : [key, value]))
+      .forEach(([key, value]) => url.searchParams.append(key, value))
+
+    expect(parseInvitationLinkDeepUrl(url.href)).toEqual(withTeamId)
+    expect(parseInvitationLinkDeepUrl(composeInvitationDeepUrl(withTeamId))).toEqual(withTeamId)
+  })
+
   it('throw error if auth data string is invalid', () => {
     const url = new URL(DEEP_URL_SCHEME_WITH_SEPARATOR)
     const urlParams = [

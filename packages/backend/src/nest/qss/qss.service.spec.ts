@@ -54,7 +54,7 @@ import { EventsType } from '@orbitdb/core'
 import { EventsWithStorage } from '../storage/orbitDb/eventsWithStorage'
 import { MessagesAccessController } from '../storage/channels/messages/orbitdb/MessagesAccessController'
 import { EncryptedAndSignedPayload, EncryptionScopeType } from '../auth/services/crypto/types'
-import { Base58, createServer, redactServer } from '@localfirst/auth'
+import { Base64, createServer, redactServer } from '@localfirst/auth'
 import { RoleName } from '../auth/services/roles/roles'
 import { IpfsFileManagerModule } from '../ipfs-file-manager/ipfs-file-manager.module'
 import { IpfsModule } from '../ipfs/ipfs.module'
@@ -2100,7 +2100,7 @@ describe('QSSService', () => {
               },
             },
             signature: {
-              signature: 'fanout-sig' as Base58,
+              signature: 'fanout-sig' as Base64,
               author: { type: 'USER', name: 'fanout-user' } as any,
             },
             ts: DateTime.utc().toMillis(),
@@ -2140,7 +2140,7 @@ describe('QSSService', () => {
               },
             },
             signature: {
-              signature: 'fanout-baseline-sig' as Base58,
+              signature: 'fanout-baseline-sig' as Base64,
               author: { type: 'USER', name: 'fanout-user' } as any,
             },
             ts: DateTime.utc().toMillis(),
@@ -2182,7 +2182,7 @@ describe('QSSService', () => {
               },
             },
             signature: {
-              signature: 'fanout-gap-sig' as Base58,
+              signature: 'fanout-gap-sig' as Base64,
               author: { type: 'USER', name: 'fanout-user' } as any,
             },
             ts: DateTime.utc().toMillis(),
@@ -2224,7 +2224,7 @@ describe('QSSService', () => {
               },
             },
             signature: {
-              signature: 'fanout-failure-sig' as Base58,
+              signature: 'fanout-failure-sig' as Base64,
               author: { type: 'USER', name: 'fanout-user' } as any,
             },
             ts: DateTime.utc().toMillis(),
@@ -2393,7 +2393,7 @@ describe('QSSService', () => {
           },
         },
         signature: {
-          signature: 'invalid-sig' as Base58,
+          signature: 'invalid-sig' as Base64,
           author: { type: 'USER', name: 'unknown' } as any,
         },
         ts: Date.now(),

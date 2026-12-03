@@ -1,8 +1,8 @@
-import { Base58, KeyMetadata } from '@localfirst/crdx'
+import { Base64, KeyMetadata } from '@localfirst/crdx'
 
 export interface StorableKey {
   keyName: string
-  key: string | Base58
+  key: string | Base64
 }
 
 export interface KeysUpdatedEvent {
@@ -13,7 +13,7 @@ export interface DeviceCredentialsUpdatedEvent {
   deviceId: string
   teamId: string
   userId: string
-  /** Base58-encoded 64-byte libsodium Ed25519 signing private key */
+  /** The device's 64-byte libsodium Ed25519 signing private key, in base64url as auth writes it */
   signingPrivateKey: string
 }
 

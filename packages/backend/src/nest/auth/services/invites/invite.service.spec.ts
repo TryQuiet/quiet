@@ -6,7 +6,7 @@ import { RoleName } from '..//roles/roles'
 import { UserService } from '../members/user.service'
 import { DEFAULT_DEVICE_INVITATION_VALID_FOR_MS, InviteService } from './invite.service'
 import { DeviceService } from '../members/device.service'
-import { base58 } from '@localfirst/crypto'
+import { base64 } from '@localfirst/crypto'
 import { RANDOM_TEAM_NAME_LENGTH } from '../../types'
 import { RANDOM_USERNAME_LENGTH } from '../members/types'
 import { invitation } from '@localfirst/auth'
@@ -21,9 +21,9 @@ describe('invites', () => {
     expect(adminSigChain).toBeDefined()
     expect(adminSigChain.user).toBeDefined()
     expect(adminSigChain.teamName).toBeDefined()
-    expect(base58.detect(adminSigChain.teamName!)).toBeTruthy()
+    expect(base64.detect(adminSigChain.teamName!)).toBeTruthy()
     expect(adminSigChain.teamName?.length).toBe(RANDOM_TEAM_NAME_LENGTH)
-    expect(base58.detect(adminSigChain.user.userName)).toBeTruthy()
+    expect(base64.detect(adminSigChain.user.userName)).toBeTruthy()
     expect(adminSigChain.user.userName.length).toBe(RANDOM_USERNAME_LENGTH)
     expect(adminSigChain.roles.amIAdmin()).toBe(true)
     expect(adminSigChain.roles.amIMemberOfRole(RoleName.MEMBER)).toBe(true)
@@ -103,7 +103,7 @@ describe('invites', () => {
     expect(adminSigChain.team).toBeDefined()
     logger.info('newMemberSigChain.team', newMemberSigChain.team)
     expect(newMemberSigChain.team).toBeDefined()
-    expect(base58.detect(newMemberSigChain.user.userName)).toBeTruthy()
+    expect(base64.detect(newMemberSigChain.user.userName)).toBeTruthy()
     expect(newMemberSigChain.user.userName.length).toBe(RANDOM_USERNAME_LENGTH)
     expect(newMemberSigChain.user.userId).not.toBe(adminSigChain.user.userId)
     expect(newMemberSigChain.roles.amIMemberOfRole(RoleName.MEMBER)).toBe(true)

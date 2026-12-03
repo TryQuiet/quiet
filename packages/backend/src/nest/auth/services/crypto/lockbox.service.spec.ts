@@ -1,7 +1,7 @@
 import { SigChain } from '../../sigchain'
 import { createLogger } from '../../../common/logger'
 import { RoleName } from '../roles/roles'
-import { base58, hash, randomBytes } from '@localfirst/crypto'
+import { base64, hash, randomBytes } from '@localfirst/crypto'
 import * as uint8arrays from 'uint8arrays'
 import { EncryptionScopeType, InviteLockboxMetadata } from './types'
 import { RANDOM_TEAM_NAME_LENGTH } from '../../types'
@@ -20,9 +20,9 @@ describe('lockbox', () => {
     expect(adminSigChain).toBeDefined()
     expect(adminSigChain.context).toBeDefined()
     expect(adminSigChain.teamName).toBeDefined()
-    expect(base58.detect(adminSigChain.teamName!)).toBeTruthy()
+    expect(base64.detect(adminSigChain.teamName!)).toBeTruthy()
     expect(adminSigChain.teamName?.length).toBe(RANDOM_TEAM_NAME_LENGTH)
-    expect(base58.detect(adminSigChain.user.userName)).toBeTruthy()
+    expect(base64.detect(adminSigChain.user.userName)).toBeTruthy()
     expect(adminSigChain.user.userName.length).toBe(RANDOM_USERNAME_LENGTH)
     expect(adminSigChain.roles.amIAdmin()).toBe(true)
     expect(adminSigChain.roles.amIMemberOfRole(RoleName.MEMBER)).toBe(true)

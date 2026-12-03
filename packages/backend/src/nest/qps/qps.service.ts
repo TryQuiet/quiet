@@ -20,7 +20,7 @@ import { QSSService } from '../qss/qss.service'
 import { SigchainEvents } from '../auth/types'
 import { QSSSyncManager } from '../qss/qss-sync-manager.service'
 import { JoinStatus } from '../libp2p/libp2p.auth'
-import { Base58 } from '3rd-party/auth/packages/crypto/dist'
+import { Base64 } from '3rd-party/auth/packages/crypto/dist'
 import { EncryptionScope, EncryptionScopeType } from '../auth/services/crypto/types'
 
 const PUSH_BATCH_SIZE = 500 // FCM allows up to 500 tokens per batch request
@@ -109,7 +109,7 @@ export class QPSService implements OnModuleInit {
       return true
     }
 
-    let teamId: Base58 | undefined
+    let teamId: Base64 | undefined
     let userId: string | undefined
     try {
       const sigchain = this.sigChainService.getActiveChain()

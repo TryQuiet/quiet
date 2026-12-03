@@ -15,7 +15,7 @@ import { TestModule } from '../common/test.module'
 import { SigChain } from '../auth/sigchain'
 import { createLogger } from '../common/logger'
 import { EncryptedAndSignedPayload, EncryptionScopeType } from '../auth/services/crypto/types'
-import { Base58 } from '@localfirst/auth'
+import { Base64 } from '@localfirst/auth'
 import { AdmissionTransport } from '../admission/admission.types'
 
 // Simple mock serializer for testing that mirrors Serializer interface
@@ -658,7 +658,7 @@ describe('LocalDbService', () => {
         },
       },
       signature: {
-        signature: `sig-${uniqueData}` as Base58,
+        signature: `sig-${uniqueData}` as Base64,
         author: { type: 'USER', name: 'user1' } as any,
       },
       ts: Date.now(),

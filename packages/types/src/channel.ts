@@ -1,6 +1,6 @@
 import { type EntityState } from '@reduxjs/toolkit'
 import { type FileMetadata } from './files'
-import { Base58, KeyMetadata } from '@localfirst/crdx'
+import { Base64, KeyMetadata } from '@localfirst/crdx'
 
 export const PROFILE_PHOTO_CHANNEL_ID = '__profile-photo__'
 
@@ -58,7 +58,7 @@ export interface PublicChannelSubscription {
 export interface SignatureAuthor extends KeyMetadata {}
 
 export interface EncryptionSignature {
-  signature: Base58
+  signature: Base64
   author: SignatureAuthor
 }
 

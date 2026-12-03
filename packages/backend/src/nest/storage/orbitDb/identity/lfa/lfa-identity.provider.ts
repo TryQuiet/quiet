@@ -24,7 +24,7 @@ import {
   LFAUserAndChain,
   SignatureWithTeamId,
 } from './types'
-import { Base58, Member, signatures } from '@localfirst/auth'
+import { Base64, Member, signatures } from '@localfirst/auth'
 import { hash } from '@localfirst/crypto'
 import { createLogger } from '../../../../common/logger'
 import { randomUUID } from 'crypto'
@@ -200,7 +200,7 @@ class LFAIdentityProvider implements IdentityProvider {
       return signatures.verify({
         payload: data,
         signature: envelope.signature,
-        publicKey: publicKey as Base58,
+        publicKey: publicKey as Base64,
         context: LFA_ORBITDB_ENTRY_SIGNATURE_CONTEXT,
       })
     } catch (e) {

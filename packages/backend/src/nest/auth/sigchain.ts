@@ -199,7 +199,7 @@ class SigChain extends EventEmitter {
    * @param input Create user input with invite seed
    * @returns LoadedSigChain instance with the given user context
    */
-  public static createFromInvite(input: CreateUserFromInviteSeedInput, expectedTeamId: auth.Base58): SigChain {
+  public static createFromInvite(input: CreateUserFromInviteSeedInput, expectedTeamId: auth.Base64): SigChain {
     const { seed } = input
     const prospectiveUser = UserService.createFromInviteSeed(input)
     const context = {
@@ -216,7 +216,7 @@ class SigChain extends EventEmitter {
     const context = {
       device: DeviceService.generateFirstUseDevice(deviceName),
       invitationSeed: seed,
-      expectedTeamId: expectedTeamId as auth.Base58,
+      expectedTeamId: expectedTeamId as auth.Base64,
       userName,
     } satisfies auth.InviteeDeviceContext
     return new SigChain(context, { teamId: expectedTeamId, userId: expectedUserId })

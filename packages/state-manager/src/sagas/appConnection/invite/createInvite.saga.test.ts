@@ -8,11 +8,11 @@ import { createInviteSaga } from './createInvite.saga'
 import { SocketActions } from '@quiet/types'
 import { applyEmitParams, Socket } from '../../../types'
 import { longLivedInvite } from '../connection.selectors'
-import { Base58 } from '3rd-party/auth/packages/crypto/dist'
+import { Base64 } from '3rd-party/auth/packages/crypto/dist'
 import { MockedSocket } from '../../../utils/tests/mockedSocket'
 import { getSocketFactory } from '../../../utils/tests/factories'
 
-const TEAM_ID = '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base58
+const TEAM_ID = '7JLX5PGtsFtGtqfY2co5U8Lq5hTA3' as Base64
 
 describe('createInvite', () => {
   let socket: MockedSocket
@@ -52,7 +52,7 @@ describe('createInvite', () => {
     const existingInvite = {
       seed: '5ah8uYodiwuwVybT',
       salt: '5ah8uYodiwuwVybT',
-      id: '5ah8uYodiwuwVybT' as Base58,
+      id: '5ah8uYodiwuwVybT' as Base64,
       teamId: TEAM_ID,
     }
     store.dispatch(connectionActions.setLongLivedInvite(existingInvite))
@@ -74,7 +74,7 @@ describe('createInvite', () => {
     const newInvite = {
       seed: '5ah8uYodiwuwVybT',
       salt: '5ah8uYodiwuwVybT',
-      id: '5ah8uYodiwuwVybT' as Base58,
+      id: '5ah8uYodiwuwVybT' as Base64,
       teamId: TEAM_ID,
     }
 
@@ -104,7 +104,7 @@ describe('createInvite', () => {
     const newInvite = {
       seed: '5ah8uYodiwuwVybT',
       salt: '5ah8uYodiwuwVybT',
-      id: '5ah8uYodiwuwVybT' as Base58,
+      id: '5ah8uYodiwuwVybT' as Base64,
       teamId: TEAM_ID,
     }
 
@@ -118,7 +118,7 @@ describe('createInvite', () => {
     const existingInvite = {
       seed: '8ah8uYodiwuwVyb5',
       salt: '8ah8uYodiwuwVyb5',
-      id: '8ah8uYodiwuwVyb5' as Base58,
+      id: '8ah8uYodiwuwVyb5' as Base64,
       teamId: TEAM_ID,
     }
     store.dispatch(connectionActions.setLongLivedInvite(existingInvite))

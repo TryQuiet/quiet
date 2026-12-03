@@ -40,7 +40,7 @@ import { ConfigOptions, ServerIoProviderTypes } from '../types'
 import { suspendableSocketEvents } from './suspendable.events'
 import { createLogger } from '../common/logger'
 import net from 'node:net'
-import { Base58 } from '@localfirst/auth'
+import { Base64 } from '@localfirst/auth'
 
 /**
  * Handles socket connections with the state-manager.
@@ -263,7 +263,7 @@ export class SocketService extends EventEmitter implements OnModuleInit {
 
       socket.on(
         SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE,
-        async (inviteId: Base58, callback: (response: InviteResultWithSalt | undefined) => void) => {
+        async (inviteId: Base64, callback: (response: InviteResultWithSalt | undefined) => void) => {
           this.logger.info(`Validating long lived LFA invite with ID ${inviteId} or creating a new one`)
           this.emit(SocketActions.VALIDATE_OR_CREATE_LONG_LIVED_LFA_INVITE, inviteId, callback)
         }
