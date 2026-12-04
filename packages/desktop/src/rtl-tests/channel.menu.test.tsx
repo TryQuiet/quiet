@@ -1,6 +1,6 @@
 import React from 'react'
 import '@testing-library/jest-dom/extend-expect'
-import { screen } from '@testing-library/dom'
+import { screen, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import MockedSocket from 'socket.io-mock'
 import { ioMock } from '../shared/setupTests'
@@ -111,14 +111,51 @@ describe('Channel menu', () => {
 
     await userEvent.click(deleteChannelItem)
 
-    setTimeout(() => {
-      // Confirm context menu hides automatically (give time for the animation)
-      const channelContextMenu = screen.getByTestId('contextMenu')
-      expect(channelContextMenu).toBeNull()
-    }, 500)
+    // Confirm context menu hides automatically (waiting out the close animation)
+    await waitFor(() => expect(screen.queryByTestId('contextMenu')).not.toBeInTheDocument())
 
     // Confirm confirmation modal pops up
     const deleteChannelModal = await screen.findByText('Are you sure?')
     expect(deleteChannelModal).toBeVisible()
+  })
+
+  it('returns focus to the menu button when the menu is closed with Escape', async () => {
+    const { store } = await prepareStore({}, socket)
+
+    const factory = await getReduxStoreFactory(store)
+
+    const community = await factory.create('Community', {
+      id: '0',
+      name: 'community',
+      CA: null,
+      rootCa: '',
+      peerList: [],
+      ownership: CommunityOwnership.Owner,
+    })
+
+    await factory.create('Identity', {
+      communityId: community.id,
+      nickname: 'alice',
+    })
+
+    window.HTMLElement.prototype.scrollTo = jest.fn()
+
+    renderComponent(
+      <>
+        <Channel />
+        <ChannelContextMenu />
+      </>,
+      store
+    )
+
+    const menuButton = screen.getByRole('button', { name: 'Channel menu' })
+    menuButton.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(await screen.findByTestId('contextMenu')).toBeVisible()
+    expect(menuButton).not.toHaveFocus()
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByTestId('contextMenu')).not.toBeInTheDocument())
+    expect(menuButton).toHaveFocus()
   })
 })

@@ -11,6 +11,7 @@ import ChannelTypeIcon from './ChannelTypeIcon'
 import { ChannelType, UserProfile } from '@quiet/types'
 import _ from 'lodash'
 import DMProfilePhoto from './DMProfilePhoto'
+import { IconButton } from '../../ui/Icon/IconButton'
 
 const PREFIX = 'ChannelHeaderComponent'
 
@@ -313,8 +314,10 @@ export const ChannelHeaderComponent: React.FC<ChannelHeaderProps> = ({
           alignItems='center'
         >
           {enableContextMenu && (
-            <Grid item className={classes.menu} onClick={openContextMenu} data-testid={'channelContextMenuButton'}>
-              <MoreHorizIcon />
+            <Grid item className={classes.menu}>
+              <IconButton onClick={openContextMenu} dataTestId={'channelContextMenuButton'} ariaLabel={'Channel menu'}>
+                <MoreHorizIcon />
+              </IconButton>
             </Grid>
           )}
         </Grid>

@@ -18,8 +18,20 @@ export const ContextMenu: FC<ContextMenuProps> = ({ visible, handleClose, handle
 
   const ref = useRef<HTMLDivElement>(null)
 
+  // Remember what opened the menu (e.g. the channel header's menu button) so keyboard and
+  // screen reader users land back on it once the menu has closed.
+  const triggerRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (visible) triggerRef.current = document.activeElement as HTMLElement | null
+  }, [visible])
+
+  const restoreFocus = () => {
+    if (triggerRef.current?.isConnected) triggerRef.current.focus()
+  }
+
   return (
-    <Drawer open={visible} onClose={handleClose} anchor='right'>
+    <Drawer open={visible} onClose={handleClose} anchor='right' SlideProps={{ onExited: restoreFocus }}>
       <Grid
         ref={ref}
         style={{
