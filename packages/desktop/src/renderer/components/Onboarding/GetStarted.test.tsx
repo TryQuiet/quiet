@@ -119,4 +119,13 @@ describe('Get started', () => {
 
     expect(await findEntry()).toBeVisible()
   })
+
+  it('should not hide the GetStartedComponent on ESCAPE', async () => {
+    const { store } = await prepareStore(freshInstall)
+    renderComponent(<GetStarted />, store)
+
+    expect(await findEntry()).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    expect(await findEntry()).toBeVisible()
+  })
 })
