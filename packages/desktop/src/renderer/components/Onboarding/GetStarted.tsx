@@ -89,7 +89,7 @@ export const GetStarted: React.FC = () => {
       open={getStartedModal.open}
       handleClose={getStartedModal.handleClose}
       withoutTitle
-      disableEscapeKeyDown={true}
+      disableEscapeKeyDown
       isCloseDisabled
       contentWidth={'100%'}
       testIdPrefix={'getStarted'}
