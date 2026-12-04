@@ -39,4 +39,5 @@ export interface IModalProps {
   /** Rounded corners for a windowed (`fullPage={false}`) card — the library's modal/small. */
   cornerRadius?: number
   zIndex?: number
+  disableEscapeKeyDown?: boolean
 }

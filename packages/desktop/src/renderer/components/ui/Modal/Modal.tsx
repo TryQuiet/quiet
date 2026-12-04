@@ -158,11 +158,18 @@ export const Modal: React.FC<IModalProps> = ({
   withoutTitle = false,
   closeAriaLabel = 'Close',
   cornerRadius,
+  disableEscapeKeyDown = false,
   ...otherProps
 }) => {
   const zIndex = 1300
   return (
-    <StyledMaterialModal zIndex={zIndex} open={open} onClose={handleClose} {...otherProps}>
+    <StyledMaterialModal
+      disableEscapeKeyDown={disableEscapeKeyDown}
+      zIndex={zIndex}
+      open={open}
+      onClose={handleClose}
+      {...otherProps}
+    >
       <Grid
         container
         direction='column'
