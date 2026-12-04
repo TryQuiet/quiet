@@ -485,7 +485,7 @@ describe('ChannelHeader', () => {
   })
 
   describe('accessibility', () => {
-    it('should show an accessible button', async () => {
+    it('renders the menu as a labelled button that can be reached with Tab and opened with Enter', async () => {
       const mockOpenContextMenu = jest.fn()
       renderComponent(
         <ChannelHeaderComponent
@@ -500,9 +500,7 @@ describe('ChannelHeader', () => {
         />
       )
       const btn = screen.getByRole('button', { name: 'Channel menu' })
-      expect(btn).toBeInTheDocument()
-      expect(screen.getByLabelText('Channel menu'))
-      expect(screen.getByTestId('channelContextMenuButton')).toBeInTheDocument()
+      expect(btn).toHaveAttribute('data-testid', 'channelContextMenuButton')
       expect(btn.tabIndex).toBe(0)
       await userEvent.tab()
       expect(btn).toHaveFocus()
