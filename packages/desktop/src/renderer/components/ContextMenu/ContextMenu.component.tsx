@@ -18,8 +18,6 @@ export const ContextMenu: FC<ContextMenuProps> = ({ visible, handleClose, handle
 
   const ref = useRef<HTMLDivElement>(null)
 
-  // Remember what opened the menu (e.g. the channel header's menu button) so keyboard and
-  // screen reader users land back on it once the menu has closed.
   const triggerRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
