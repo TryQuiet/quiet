@@ -18,8 +18,18 @@ export const ContextMenu: FC<ContextMenuProps> = ({ visible, handleClose, handle
 
   const ref = useRef<HTMLDivElement>(null)
 
+  const triggerRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (visible) triggerRef.current = document.activeElement as HTMLElement | null
+  }, [visible])
+
+  const restoreFocus = () => {
+    if (triggerRef.current?.isConnected) triggerRef.current.focus()
+  }
+
   return (
-    <Drawer open={visible} onClose={handleClose} anchor='right'>
+    <Drawer open={visible} onClose={handleClose} anchor='right' SlideProps={{ onExited: restoreFocus }}>
       <Grid
         ref={ref}
         style={{

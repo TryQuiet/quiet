@@ -1,6 +1,6 @@
 import React from 'react'
 import '@testing-library/jest-dom/extend-expect'
-import { screen } from '@testing-library/dom'
+import { screen, waitFor } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import MockedSocket from 'socket.io-mock'
 import { ioMock } from '../shared/setupTests'
@@ -70,6 +70,46 @@ describe('Channel menu', () => {
 
     const deleteChannelItem = screen.queryByTestId('contextMenuItemDelete_channel')
     expect(deleteChannelItem).not.toBeInTheDocument()
+  })
+
+  it('returns focus to the menu button when the menu is closed with Escape', async () => {
+    const { store } = await prepareStore({}, socket)
+
+    const factory = await getReduxStoreFactory(store)
+
+    const community = await factory.create('Community', {
+      id: '0',
+      name: 'community',
+      CA: null,
+      rootCa: '',
+      peerList: [],
+      ownership: CommunityOwnership.Owner,
+    })
+
+    await factory.create('Identity', {
+      communityId: community.id,
+      nickname: 'alice',
+    })
+
+    window.HTMLElement.prototype.scrollTo = jest.fn()
+
+    renderComponent(
+      <>
+        <Channel />
+        <ChannelContextMenu />
+      </>,
+      store
+    )
+
+    const menuButton = screen.getByRole('button', { name: 'Channel menu' })
+    menuButton.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(await screen.findByTestId('contextMenu')).toBeVisible()
+    expect(menuButton).not.toHaveFocus()
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByTestId('contextMenu')).not.toBeInTheDocument())
+    expect(menuButton).toHaveFocus()
   })
 
   it('deletes channel', async () => {

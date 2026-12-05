@@ -1,5 +1,6 @@
-import { ChannelType, type UserProfile } from '@quiet/types'
 import React from 'react'
+import { ChannelType } from '@quiet/types'
+import type { UserProfile } from '@quiet/types'
 
 import { screen } from '@testing-library/dom'
 import { cleanup } from '@testing-library/react'
@@ -7,6 +8,7 @@ import '@testing-library/jest-dom'
 
 import { renderComponent } from '../../../testUtils/renderComponent'
 import { ChannelHeaderComponent } from './ChannelHeader'
+import userEvent from '@testing-library/user-event'
 
 describe('ChannelHeader', () => {
   describe('Public', () => {
@@ -184,19 +186,26 @@ describe('ChannelHeader', () => {
                 >
                   <div
                     class="MuiGrid-root MuiGrid-item ChannelHeaderComponentmenu css-13i4rnv-MuiGrid-root"
-                    data-testid="channelContextMenuButton"
                   >
-                    <svg
-                      aria-hidden="true"
-                      class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-i4bv87-MuiSvgIcon-root"
-                      data-testid="MoreHorizIcon"
-                      focusable="false"
-                      viewBox="0 0 24 24"
+                    <button
+                      aria-label="Channel menu"
+                      class="MuiButtonBase-root MuiIconButton-root IconButtonroot MuiIconButton-sizeMedium css-1460yxp-MuiButtonBase-root-MuiIconButton-root"
+                      data-testid="channelContextMenuButton"
+                      tabindex="0"
+                      type="button"
                     >
-                      <path
-                        d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
-                      />
-                    </svg>
+                      <svg
+                        aria-hidden="true"
+                        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-i4bv87-MuiSvgIcon-root"
+                        data-testid="MoreHorizIcon"
+                        focusable="false"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+                        />
+                      </svg>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -375,19 +384,26 @@ describe('ChannelHeader', () => {
                 >
                   <div
                     class="MuiGrid-root MuiGrid-item ChannelHeaderComponentmenu css-13i4rnv-MuiGrid-root"
-                    data-testid="channelContextMenuButton"
                   >
-                    <svg
-                      aria-hidden="true"
-                      class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-i4bv87-MuiSvgIcon-root"
-                      data-testid="MoreHorizIcon"
-                      focusable="false"
-                      viewBox="0 0 24 24"
+                    <button
+                      aria-label="Channel menu"
+                      class="MuiButtonBase-root MuiIconButton-root IconButtonroot MuiIconButton-sizeMedium css-1460yxp-MuiButtonBase-root-MuiIconButton-root"
+                      data-testid="channelContextMenuButton"
+                      tabindex="0"
+                      type="button"
                     >
-                      <path
-                        d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
-                      />
-                    </svg>
+                      <svg
+                        aria-hidden="true"
+                        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-i4bv87-MuiSvgIcon-root"
+                        data-testid="MoreHorizIcon"
+                        focusable="false"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+                        />
+                      </svg>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -465,6 +481,33 @@ describe('ChannelHeader', () => {
     it('draws no badge at all when presence is not supplied', () => {
       const result = renderDmHeader(undefined)
       expect(result.queryByTestId('Bob-profile-photo-status-badge')).toBeNull()
+    })
+  })
+
+  describe('accessibility', () => {
+    it('should show an accessible button', async () => {
+      const mockOpenContextMenu = jest.fn()
+      renderComponent(
+        <ChannelHeaderComponent
+          channelName={'general'}
+          channelType={ChannelType.CHANNEL}
+          members={[]}
+          me={undefined}
+          isPublic={true}
+          enableContextMenu={true}
+          memberCount={1}
+          openContextMenu={mockOpenContextMenu}
+        />
+      )
+      const btn = screen.getByRole('button', { name: 'Channel menu' })
+      expect(btn).toBeInTheDocument()
+      expect(screen.getByLabelText('Channel menu'))
+      expect(screen.getByTestId('channelContextMenuButton')).toBeInTheDocument()
+      expect(btn.tabIndex).toBe(0)
+      await userEvent.tab()
+      expect(btn).toHaveFocus()
+      await userEvent.keyboard('{Enter}')
+      expect(mockOpenContextMenu).toHaveBeenCalled()
     })
   })
 })
